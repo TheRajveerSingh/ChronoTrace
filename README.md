@@ -1,0 +1,1 @@
+Stop guessing and ChronoTrace it. Because every bug has a history.
