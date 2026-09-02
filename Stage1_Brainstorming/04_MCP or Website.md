@@ -1,3 +1,4 @@
+### MCP or Website?
 On a scale of 1–10, the value of building this project is an 8.5.<br>
 The developer pain point you are tackling is massive. <br>
 Engineers waste a staggering amount of time on "archaeology"—digging through <br>
