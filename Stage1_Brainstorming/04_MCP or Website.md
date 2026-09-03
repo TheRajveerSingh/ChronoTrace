@@ -401,4 +401,4 @@ The graph lives **permanently in Neo4j** and updates incrementally . ChronoTrace
 | **What does clicking the server do?** | Nothing—it's a background service, not a website. Use MCP Inspector for testing . |
 | **How does the graph update?** | Webhooks, cron jobs, and periodic exports keep Neo4j in sync . |
 
-**ChronoTrace is a background service that turns your project's context into a queryable knowledge graph—and exposes it to AI assistants through the Model Context Protocol. Users never "open" the server; they just ask questions in their favorite AI tool.**
+*ChronoTrace is a background service that turns your project's context into a queryable knowledge graph—and exposes it to AI assistants through the Model Context Protocol. Users never "open" the server; they just ask questions in their favorite AI tool.*
