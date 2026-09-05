@@ -1,0 +1,223 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="630prDT7fTA24xaqfb55">
+    <mxGraphModel dx="1278" dy="1763" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="yGzhwUk3XFZONcSnwbi--1" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="90" width="600" x="125" y="-1020" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--2" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="60" width="600" x="125" y="-990" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="DATA SOURCES" vertex="1">
+          <mxGeometry height="30" width="140" x="355" y="-1020" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--11" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="yGzhwUk3XFZONcSnwbi--10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--4" parent="1" style="whiteSpace=wrap;html=1;" value="JIRA&lt;div&gt;(API)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="125" y="-990" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--12" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--5" parent="1" style="whiteSpace=wrap;html=1;" value="SLACK&lt;br&gt;(EXPORT)" vertex="1">
+          <mxGeometry height="60" width="120" x="245" y="-990" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--13" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--6" parent="1" style="whiteSpace=wrap;html=1;" value="GITHUB&lt;br&gt;(MCP)" vertex="1">
+          <mxGeometry height="60" width="120" x="365" y="-990" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--14" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--7" parent="1" style="whiteSpace=wrap;html=1;" value="MEETING&lt;div&gt;TRANSCRIPTS&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="485" y="-990" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--15" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--8" parent="1" style="whiteSpace=wrap;html=1;" value="ADRs&lt;div&gt;(MCP/Repository)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="605" y="-990" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--91" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--62">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--10" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="1090" width="600" x="125" y="-880" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--42" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--41">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--16" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="670" width="550" x="150" y="-850" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--17" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="DuckDB (Raw &amp;amp; Filtered Storage)" vertex="1">
+          <mxGeometry height="30" width="280" x="285" y="-840" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--18" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="600" width="485" x="182.5" y="-800" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--25" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="yGzhwUk3XFZONcSnwbi--24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--19" parent="1" style="whiteSpace=wrap;html=1;" value="Jira Tickets" vertex="1">
+          <mxGeometry height="60" width="95" x="200" y="-750" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--27" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--20" parent="1" style="whiteSpace=wrap;html=1;" value="Slack&amp;nbsp;&lt;div&gt;Messages&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="95" x="320" y="-750" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--28" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--21" parent="1" style="whiteSpace=wrap;html=1;" value="GitHub&amp;nbsp;&lt;div&gt;Commits&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="95" x="435" y="-750" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--29" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--22" parent="1" style="whiteSpace=wrap;html=1;" value="Meeting Transcripts" vertex="1">
+          <mxGeometry height="60" width="95" x="550" y="-750" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--23" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="RAW DATA (ALL SOURCES)" vertex="1">
+          <mxGeometry height="30" width="200" x="325" y="-790" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--24" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="295" width="352.5" x="249" y="-645" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--30" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="FILTER &amp;amp; VALIDATION" vertex="1">
+          <mxGeometry height="30" width="167.5" x="341" y="-640" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--31" parent="1" style="whiteSpace=wrap;html=1;align=left;" value="Step 1: Remove Noise&lt;div&gt;-&amp;gt; Slack: &quot;brb&quot;, &quot;thanks&quot;, emoji-only, bot messages&lt;/div&gt;&lt;div&gt;-&amp;gt; Meetings: small talk, off-topic discussions&lt;/div&gt;" vertex="1">
+          <mxGeometry height="75" width="320" x="264.75" y="-610" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--32" parent="1" style="whiteSpace=wrap;html=1;align=left;" value="Step 2: Validate Relationships&lt;div&gt;-&amp;gt; Slack mentions PROJ-456? -&amp;gt; Check if exists on Jira&lt;/div&gt;&lt;div&gt;-&amp;gt; Commit references ADR-005? -&amp;gt; Check if exists&lt;/div&gt;&lt;div&gt;-&amp;gt; Meeting mentions feature X? -&amp;gt; Check if exists&lt;/div&gt;" vertex="1">
+          <mxGeometry height="75" width="320" x="265" y="-527.5" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--35" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="yGzhwUk3XFZONcSnwbi--34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--33" parent="1" style="whiteSpace=wrap;html=1;align=left;" value="Step 3: Deduplicate &amp;amp; Normalize&lt;div&gt;-&amp;gt; Remove duplicate messages, tickets, commits&lt;/div&gt;&lt;div&gt;-&amp;gt; Uniform timestamp format&lt;/div&gt;&lt;div&gt;-&amp;gt; Extract entities (Jira IDs, feature names)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="75" width="320" x="266.25" y="-440" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--34" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="110" width="400" x="225" y="-330" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--36" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="FILTERED &amp;amp; CLEAN DATA&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="187.5" x="331.5" y="-330" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--37" parent="1" style="whiteSpace=wrap;html=1;" value="Jira Tickets&lt;div&gt;(Clean)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="70" x="237.5" y="-290" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--38" parent="1" style="whiteSpace=wrap;html=1;" value="Slack Messages&lt;div&gt;(Clean)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="95" x="313.75" y="-290" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--39" parent="1" style="whiteSpace=wrap;html=1;" value="GitHub Commits&lt;div&gt;(Clean)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="95" x="418.75" y="-290" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--40" parent="1" style="whiteSpace=wrap;html=1;" value="Meeting Transcripts&lt;div&gt;(Clean)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="80" x="524" y="-290" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--41" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="350" width="550" x="150" y="-160" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--43" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Neo4j (knowledge Graph)" vertex="1">
+          <mxGeometry height="30" width="175" x="337.25" y="-150" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--44" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="295" width="520" x="162.5" y="-120" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--45" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="NODES" vertex="1">
+          <mxGeometry height="30" width="60" x="395" y="-110" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--54" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="yGzhwUk3XFZONcSnwbi--50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--46" parent="1" style="whiteSpace=wrap;html=1;" value="FEATURE" vertex="1">
+          <mxGeometry height="40" width="107.5" x="182.5" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--56" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--47" parent="1" style="whiteSpace=wrap;html=1;" value="ADR" vertex="1">
+          <mxGeometry height="40" width="107.5" x="307.5" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--57" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--48" parent="1" style="whiteSpace=wrap;html=1;" value="JIRA" vertex="1">
+          <mxGeometry height="40" width="107.5" x="432" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--58" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="yGzhwUk3XFZONcSnwbi--50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--49" parent="1" style="whiteSpace=wrap;html=1;" value="COMMIT" vertex="1">
+          <mxGeometry height="40" width="107.5" x="559" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--50" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="75" width="485" x="182.5" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--51" parent="1" style="whiteSpace=wrap;html=1;" value="Slack&lt;div&gt;(Filtered)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="141.25" x="190.25" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--52" parent="1" style="whiteSpace=wrap;html=1;" value="MEETING&lt;div&gt;(Filtered)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="150.25" x="347.38" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--53" parent="1" style="whiteSpace=wrap;html=1;" value="EMPLOYEE" vertex="1">
+          <mxGeometry height="50" width="141.25" x="512.25" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--59" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="RELATIONSHIPS: HAS_TICKET, FIXES, IMPLEMENTS_DECISION, MENTIONED_IN, SENT_BY, AUTHORED_BY, ATTENDED_BY" vertex="1">
+          <mxGeometry height="30" width="460" x="190.25" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--61" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="NOTE: Neo4j stores REFERENCES to DuckDB data (IDs, timestamps) but NOT the full text of messages/tickets." vertex="1">
+          <mxGeometry height="30" width="400" x="190.25" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--86" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--62" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--85">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--62" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="420" width="495" x="180" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--66" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="ChronoTrace MCP SERVER" vertex="1">
+          <mxGeometry height="30" width="220" x="317.5" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--67" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="165" width="412.5" x="223.25" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--68" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="TOOLS EXPOSED" vertex="1">
+          <mxGeometry height="30" width="155" x="352" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--69" parent="1" style="whiteSpace=wrap;html=1;align=left;" value="" vertex="1">
+          <mxGeometry height="115" width="382.5" x="237.5" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--92" edge="1" parent="1" source="yGzhwUk3XFZONcSnwbi--70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="yGzhwUk3XFZONcSnwbi--71">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--70" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value=". search_context(query)&amp;nbsp; &amp;nbsp; &amp;nbsp;→&amp;nbsp; &amp;nbsp; Neo4j (relationships)&lt;div&gt;.&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt; trace_timeline(entity)&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; →&amp;nbsp; &amp;nbsp;DuckDB (time-based) + Neo4j (rels)&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;. get_decision_history(f)&amp;nbsp; &amp;nbsp; &amp;nbsp;→&amp;nbsp; &amp;nbsp;Neo4j (ADRs + relationships)&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;. get_blast_radius(code)&amp;nbsp; &amp;nbsp; &amp;nbsp;→&amp;nbsp; &amp;nbsp;DuckDB (commits) + Neo4j (rels)&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;. get_jira_live(query)&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;→&amp;nbsp; &amp;nbsp;Jira API (JQL) [live data]&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;. get_slack_context(jira)&amp;nbsp; &amp;nbsp; →&amp;nbsp; &amp;nbsp; DuckDB (filtered Slack)&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;br style=&quot;&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="125" width="366.5" x="244.25" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--71" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="165" width="412.5" x="223.25" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--83" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="QUERY ROUTING LAYER" vertex="1">
+          <mxGeometry height="30" width="187" x="339.63" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--84" parent="1" style="whiteSpace=wrap;html=1;align=left;" value="&lt;div style=&quot;text-align: center;&quot;&gt;Intent Classification (LLM)&lt;/div&gt;&quot;Show me my open tickets&quot;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;-&amp;gt; Jira API (JQL) [LIVE]&lt;div&gt;&quot;Show me tickets from June&quot;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;-&amp;gt; DuckDB [HISTORICAL]&lt;/div&gt;&lt;div&gt;&quot;Why does this ticket exist?&quot;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; -&amp;gt; Neo4j [RELATIONSHIPS]&lt;/div&gt;&lt;div&gt;&quot;Show me context around this bug&quot;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;-&amp;gt; Neo4j + DuckDB [HYBRID]&lt;/div&gt;&lt;div&gt;&quot;What Slack messages about PROJ?&quot;&amp;nbsp; -&amp;gt; DuckDB [HISTORICAL]&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="115" width="373.75" x="246.26" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--85" parent="1" style="whiteSpace=wrap;html=1;" value="AI ASSISTANT (Client)&lt;div&gt;(Claude Desktop / Cursor / Gemini)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&quot;Why does auth.py exist?&quot;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&quot;Can I delete this function?&quot;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&quot;Show me all open Jira tickets assigned to me&quot;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&quot;Show me everything about the tax bug from June&quot;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="125" width="495" x="182" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="yGzhwUk3XFZONcSnwbi--87" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="DATA FLOW DIAGRAM FOR ChronoTrace" vertex="1">
+          <mxGeometry height="30" width="497.5" x="173.75" y="-1070" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

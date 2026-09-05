@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="aNVuo3g5wJJ00P0F7jd9">
+    <mxGraphModel dx="1460" dy="757" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="ARCHITECTURE FOR ChronoTrace" vertex="1">
+          <mxGeometry height="30" width="270" x="290" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-2" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="620" width="510" x="170" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="USER INTERFACE LAYER" vertex="1">
+          <mxGeometry height="30" width="165" x="343" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-8" edge="1" parent="1" source="Lut8HZFnNBUWYjSO_8BT-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="Lut8HZFnNBUWYjSO_8BT-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-4" parent="1" style="whiteSpace=wrap;html=1;" value="AI Assistant (Client)&lt;div&gt;(Claude Desktop / Cursor / Gemini)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&quot;Why does auth.py exist?&quot; | &quot;Show me open Jira tickets&quot;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="440" x="205" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="MCP PROTOCOL" vertex="1">
+          <mxGeometry height="30" width="135" x="358" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-21" edge="1" parent="1" source="Lut8HZFnNBUWYjSO_8BT-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="Lut8HZFnNBUWYjSO_8BT-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-10" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="430" width="510" x="170" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-11" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="CHRONOTRACE MCP SERVER" vertex="1">
+          <mxGeometry height="30" width="210" x="320" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-15" edge="1" parent="1" source="Lut8HZFnNBUWYjSO_8BT-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="Lut8HZFnNBUWYjSO_8BT-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-12" parent="1" style="whiteSpace=wrap;html=1;align=left;" value=". search_context (query)&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;-&amp;gt; Neo4j (relationships)&lt;div&gt;. trace_timeline (entity)&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; -&amp;gt; DuckDB + Neo4j (time + relationships)&lt;/div&gt;&lt;div&gt;. get_decision_history(f)&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; -&amp;gt; Neo4j (ADRs + relationships)&lt;/div&gt;&lt;div&gt;. get_blast_radius (code)&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;-&amp;gt; DuckDB + Neo4j (commits + relationships)&lt;/div&gt;&lt;div&gt;. get_jira_live (query)&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;-&amp;gt; Jira API (JQL) [LIVE DATA]&lt;/div&gt;&lt;div&gt;. get_slack_context (jira)&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;-&amp;gt; DuckDB (filtered Slack)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="440" x="205" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="TOOLS EXPOSED" vertex="1">
+          <mxGeometry height="30" width="135" x="358" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-14" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="190" width="440" x="205" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-16" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="QUERY ROUTING LAYER" vertex="1">
+          <mxGeometry height="30" width="190" x="330" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-17" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="120" width="410" x="220" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Intent Classification (LLM)" vertex="1">
+          <mxGeometry height="30" width="180" x="335" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-19" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;rounded=0;" value="&quot;Live data?&quot; -&amp;gt; Jira API (JQL)&lt;div&gt;&quot;Historical?&quot; -&amp;gt; DuckDB&lt;/div&gt;&lt;div&gt;&quot;Relationships?&quot; -&amp;gt; Neo4j&lt;/div&gt;&lt;div&gt;&quot;Full context?&quot; -&amp;gt; Neo4j + DuckDB&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="200" x="330" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-20" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="740" width="510" x="170" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-22" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="DATA LAYER" vertex="1">
+          <mxGeometry height="30" width="150" x="350.5" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-23" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="150" width="445" x="205" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-24" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Jira API (JQL) [LIVE DATA" vertex="1">
+          <mxGeometry height="30" width="170" x="342.5" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-25" parent="1" style="whiteSpace=wrap;html=1;align=left;" value="JQL Queries:&lt;div&gt;. project = &quot;PROJ&quot; AND status = &quot;Open&quot;&lt;/div&gt;&lt;div&gt;. assignee = currentUser()&lt;/div&gt;&lt;div&gt;. created &amp;gt;= -30d&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="247.5" x="301.75" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-26" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="190" width="445" x="205" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-27" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="DuckDB [HISTORICAL DATA]" vertex="1">
+          <mxGeometry height="30" width="180" x="337.5" y="940" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-28" parent="1" style="whiteSpace=wrap;html=1;align=left;" value="Stored Tables:&lt;div&gt;. jira_tickets (historical)&lt;/div&gt;&lt;div&gt;. slack_messages (filtered)&lt;/div&gt;&lt;div&gt;. commits (historical)&lt;/div&gt;&lt;div&gt;. adrs (historical)&lt;/div&gt;&lt;div&gt;. meetings (filtered)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Use Case: Time-window queries, cross-source analysis&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="350" x="252.5" y="970" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-29" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="160" width="445" x="205" y="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-30" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Neo4j [RELATIONSHIP GRAPH]" vertex="1">
+          <mxGeometry height="30" width="200" x="327.5" y="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-31" parent="1" style="whiteSpace=wrap;html=1;align=left;" value="Nodes: Features, JiraTicket, Commit, ADR, Slack, Meeting, Employee&lt;div&gt;Relationships: HAS_TICKET, FIXES, IMPLEMENTS_DECISION, etc.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Use Case: &quot;Why&quot; questions, relationship tracing, blast radius&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="392.5" x="231.25" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-32" parent="1" style="whiteSpace=wrap;html=1;" value="Access: commits, PRs, files, ADRs (Markdown)&lt;div&gt;Data flows to: DuckDB (storage) -&amp;gt; Neo4j (relationships)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="445" x="205" y="1330" as="geometry" />
+        </mxCell>
+        <mxCell id="Lut8HZFnNBUWYjSO_8BT-33" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="GitHub MCP [CODE &amp;amp; ADRs]" vertex="1">
+          <mxGeometry height="30" width="190" x="332.5" y="1340" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
