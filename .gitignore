@@ -1,0 +1,22 @@
+# Local tooling / assistant artifacts — never commit
+.claude/
+.claude.json
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.mcp.json
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Temp
+*.log
+*.tmp
