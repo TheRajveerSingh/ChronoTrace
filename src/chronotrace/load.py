@@ -13,6 +13,8 @@ from pathlib import Path
 
 import duckdb
 
+from chronotrace.code import SCHEMA as CODE_SCHEMA
+from chronotrace.code import analyse
 from chronotrace.errors import ChronoTraceError
 from chronotrace.git import run_git
 from chronotrace.links import find_links
@@ -20,7 +22,9 @@ from chronotrace.noise import noise_reason
 
 SCHEMA = """
 CREATE OR REPLACE TABLE people (id TEXT PRIMARY KEY, name TEXT, role TEXT);
-CREATE OR REPLACE TABLE project (loaded_since TIMESTAMP, jira_url TEXT);
+CREATE OR REPLACE TABLE project (
+    loaded_since TIMESTAMP, jira_url TEXT, repo TEXT, commit TEXT
+);
 CREATE OR REPLACE TABLE jira_tickets (
     id TEXT PRIMARY KEY, key TEXT, title TEXT, description TEXT, type TEXT, status TEXT,
     resolution TEXT, created_at TIMESTAMP, resolved_at TIMESTAMP, assignee TEXT, reporter TEXT,
@@ -80,6 +84,7 @@ class LoadReport:
     noise: int
     duplicates: int
     missing: list[tuple[str, str]]
+    python_files: int = 0
 
 
 def _utc(text: str | None) -> datetime | None:
@@ -289,7 +294,13 @@ def load(
         con.begin()
         try:
             con.execute(SCHEMA)
-            con.execute("INSERT INTO project VALUES (?, ?)", [since, jira_url])
+            commit = run_git(repo, "rev-parse", "HEAD")
+            con.execute(
+                "INSERT INTO project VALUES (?, ?, ?, ?)", [since, jira_url, str(repo), commit]
+            )
+            con.execute(CODE_SCHEMA)
+            for table, rows in analyse(repo).items():
+                _insert(con, table, rows)
             if data_dir:
                 duplicates = _load_slack(con, data_dir / "slack", people)
                 _load_meetings(con, data_dir / "meetings")
@@ -309,7 +320,8 @@ def load(
         missing = con.execute(
             "SELECT source_id, target_id FROM refs WHERE NOT target_exists ORDER BY ALL"
         ).fetchall()
-    return LoadReport(dict(counts), noise, duplicates, missing)
+        python_files = con.execute("SELECT count(*) FROM code_files").fetchone()[0]
+    return LoadReport(dict(counts), noise, duplicates, missing, python_files)
 
 
 def matching_lines(content: str, title: str, text: str) -> list[str]:

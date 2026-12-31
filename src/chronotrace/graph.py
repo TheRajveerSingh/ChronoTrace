@@ -29,7 +29,9 @@ NODES = {
     "Employee": "SELECT 'person:' || id AS id, name, role FROM people",
     "File": "SELECT 'file:' || path AS id, path AS name, path, "
     "arg_max(change, committed_at) <> 'D' AS active "
-    "FROM commit_files JOIN commits ON commits.id = commit_id GROUP BY path",
+    "FROM commit_files JOIN commits ON commits.id = commit_id GROUP BY path "
+    "UNION ALL SELECT 'file:' || path, path, path, true FROM code_files "
+    "WHERE path NOT IN (SELECT path FROM commit_files)",
     "Commit": "SELECT id, split_part(message, chr(10), 1) AS name, hash, "
     "committed_at AS happened_at FROM commits",
     "JiraTicket": "SELECT id, key || ': ' || title AS name, key, status, resolution, "
@@ -60,6 +62,13 @@ LINKS = [
         "Commit",
         "File",
         "SELECT commit_id AS a, 'file:' || path AS b, change FROM commit_files",
+    ),
+    (
+        "USES",
+        "File",
+        "File",
+        "SELECT 'file:' || path AS a, 'file:' || target_path AS b, count(*) AS times "
+        "FROM code_uses WHERE certain AND path <> target_path GROUP BY path, target_path",
     ),
     (
         "RENAMED_FROM",
@@ -194,6 +203,9 @@ def find_subject(driver: Driver, name: str) -> tuple[str | None, list[str], list
         UNION
         MATCH (c:Commit) WHERE size($name) >= 7 AND c.hash STARTS WITH toLower($name)
         RETURN c.name AS name, [c.id] AS ids
+        UNION
+        MATCH (n:Meeting|SlackMessage) WHERE n.id = $name
+        RETURN n.name AS name, [n.id] AS ids
         """,
         name=name.removeprefix("commit:").removeprefix("jira:").removeprefix("adr:"),
     )
@@ -281,6 +293,20 @@ def trace(driver: Driver, start_ids: list[str], max_steps: int = 4) -> list[dict
         if not edge:
             break
     return sorted(found.values(), key=lambda item: (item["date"], item["id"]))
+
+
+def links_between(driver: Driver, ids: list[str]) -> list[dict]:
+    """The links that join the given items to each other, and why each one was made."""
+    records, _, _ = driver.execute_query(
+        f"""
+        MATCH (a:{_ANY})-[r:{FOLLOW}]->(b:{_ANY}) WHERE a.id IN $ids AND b.id IN $ids
+        RETURN a.id AS source, b.id AS target, type(r) AS kind, r.method AS method,
+               r.evidence AS evidence, coalesce(r.confidence, 1.0) AS confidence
+        ORDER BY source, target, kind, evidence
+        """,
+        ids=ids,
+    )
+    return [record.data() for record in records]
 
 
 def open_tickets(driver: Driver, ticket_ids: list[str]) -> list[str]:

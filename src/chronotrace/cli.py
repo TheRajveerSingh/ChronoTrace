@@ -13,11 +13,13 @@ from chronotrace.checks import run_checks
 from chronotrace.config import load_settings
 from chronotrace.errors import ChronoTraceError
 from chronotrace.graph import build_graph, open_graph
+from chronotrace.impact import impact as find_impact
 from chronotrace.load import find as find_items
 from chronotrace.load import load as load_sources
 from chronotrace.load import matching_lines
 from chronotrace.project import load_project
 from chronotrace.sample import SAMPLE_DIR, SAMPLE_REPO, build_sample_repo
+from chronotrace.web import serve
 from chronotrace.why import Event, most_relevant
 from chronotrace.why import why as tell_why
 
@@ -92,6 +94,8 @@ def load(
             )
     for source, count in report.counts.items():
         console.print(f"[green]OK  [/] {source:<8} {count:>6}")
+    if report.python_files:
+        console.print(f"[green]OK  [/] code     {report.python_files:>6} Python files")
     if "slack" in report.counts:
         console.print(
             f"\n{report.noise} Slack messages marked as noise (kept, but hidden from search)."
@@ -181,3 +185,65 @@ def why(
         shown = {event.id for event in shown_events}
         for event in story.still_open:
             _print_event(event, show_text=event.id not in shown)
+
+
+@app.command()
+def ui(
+    subject: Annotated[
+        str | None, typer.Argument(help="Open at this file, ticket, ADR, commit or feature.")
+    ] = None,
+    port: Annotated[int, typer.Option(help="Port on this computer.")] = 8765,
+    browser: Annotated[bool, typer.Option(help="Open the page in your browser.")] = True,
+) -> None:
+    """Open the timeline page. Only this computer can reach it."""
+
+    def ready(url: str) -> None:
+        console.print(f"[green]OK  [/] Timeline at {url}", soft_wrap=True)
+        console.print("     Press Ctrl+C to stop.")
+        if browser:
+            typer.launch(url)
+
+    try:
+        serve(load_settings(), port, subject, ready)
+    except ChronoTraceError as exc:
+        console.print(f"[red]FAIL[/] {escape(str(exc))}", soft_wrap=True)
+        raise typer.Exit(1) from exc
+
+
+@app.command()
+def impact(
+    subject: Annotated[
+        str, typer.Argument(help="A Python file, function or class, such as shop/tax.py:TAX_RATE.")
+    ],
+) -> None:
+    """Show what uses a Python file or function, before you change or delete it."""
+    with _working("Checking uses..."):
+        result = find_impact(load_settings().duckdb_path, subject)
+    console.print(f"[bold]{escape(result.label)}[/]  [dim]at commit {result.commit[:10]}[/]")
+    for title, uses in (("Used by", result.direct), ("Possibly used by", result.possible)):
+        if uses:
+            console.print(f"\n[bold]{title}[/]")
+        for use in uses[:40]:
+            where = f" in {use.inside}" if use.inside else ""
+            tag = "  [dim]test[/]" if use.in_test else ""
+            console.print(f"[cyan]{escape(use.path)}:{use.line}[/]{escape(where)}{tag}")
+            console.print(f"    {escape(use.text)}", soft_wrap=True)
+        if len(uses) > 40:
+            console.print(f"and {len(uses) - 40} more.")
+    if result.indirect:
+        console.print("\n[bold]Reached through those[/]")
+        for steps, label in result.indirect[:40]:
+            console.print(f"{escape(label)}  [dim]{steps} steps[/]")
+    if result.mentions:
+        console.print("\n[bold]Named in other files[/]")
+        for line in result.mentions[:20]:
+            console.print(escape(line), soft_wrap=True)
+    if not (result.direct or result.possible or result.mentions):
+        console.print("\nNo uses found.")
+    console.print()
+    for note in result.notes:
+        console.print(f"[yellow]Note[/] {escape(note)}")
+    console.print(
+        "[yellow]Note[/] Uses from other repositories, or by names built while the program runs, "
+        "cannot be seen."
+    )

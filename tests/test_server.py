@@ -46,6 +46,7 @@ def test_tools_are_read_only_and_described(environment):
         "get_decision_history",
         "search_context",
         "get_jira_live",
+        "get_blast_radius",
     }
     assert all(t.description and t.annotations.read_only_hint for t in tools)
 

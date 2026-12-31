@@ -11,6 +11,7 @@ from chronotrace.errors import ChronoTraceError
 from chronotrace.graph import build_graph, find_subject, open_graph
 from chronotrace.load import load
 from chronotrace.sample import SAMPLE_DIR, build_sample_repo
+from chronotrace.web import answer
 from chronotrace.why import why
 
 # Questions about one file, and the file a developer would ask about.
@@ -131,3 +132,25 @@ def test_a_moved_file_is_found_by_its_old_or_new_name(graph):
     )
     for name in ("m.py", "old/m.py", "new/m.py"):
         assert find_subject(driver, name)[0] == "new/m.py"
+
+
+def test_the_page_gets_links_with_their_reasons(graph):
+    driver, db, _ = graph
+    status, story = answer(driver, db, "/api/story", {"name": "shop/tax.py"})
+    assert status == 200
+    shown = {event["id"] for event in story["events"]}
+    links = {(link["source"], link["target"]): link for link in story["links"]}
+    assert all(source in shown and target in shown for source, target in links)
+    assert links["meeting:2024-06-05-pricing-review", "adr:ADR-001"]["evidence"] == "ADR-001"
+    # A guess is marked on the link and on everything reached through it.
+    assert {link["confidence"] for link in links.values()} == {0.5, 0.9, 1.0}
+    assert sum(event["guess"] for event in story["events"]) == 3
+
+
+def test_everything_on_the_timeline_can_be_traced(graph):
+    driver, db, _ = graph
+    _, story = answer(driver, db, "/api/story", {"name": "shop/tax.py"})
+    for event in story["events"]:
+        status, traced = answer(driver, db, "/api/story", {"name": event["id"]})
+        assert status == 200
+        assert [e["id"] for e in traced["events"] if e["start"]] == [event["id"]]
