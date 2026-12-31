@@ -15,6 +15,7 @@ import duckdb
 
 from chronotrace.errors import ChronoTraceError
 from chronotrace.git import run_git
+from chronotrace.links import find_links
 from chronotrace.noise import noise_reason
 
 SCHEMA = """
@@ -45,7 +46,8 @@ CREATE OR REPLACE TABLE meeting_points (
     meeting_id TEXT, line INTEGER, speaker TEXT, kind TEXT, text TEXT
 );
 CREATE OR REPLACE TABLE refs (
-    source_id TEXT, target_id TEXT, method TEXT, confidence DOUBLE, target_exists BOOLEAN
+    source_id TEXT, target_id TEXT, method TEXT, confidence DOUBLE, evidence TEXT,
+    target_exists BOOLEAN
 );
 CREATE OR REPLACE VIEW all_sources AS
     SELECT id, 'jira' AS source, key || ': ' || title AS title,
@@ -213,27 +215,6 @@ def _load_meetings(con, folder: Path) -> None:
     _insert(con, "meeting_points", points)
 
 
-def _find_refs(con) -> None:
-    """Record every ticket or ADR that a source names, even if it does not exist."""
-    items = con.execute("SELECT id, content FROM all_sources").fetchall()
-    known = {item_id for item_id, _ in items}
-    # Only look for project keys we have, so "UTF-8" is not mistaken for a ticket.
-    projects = {item_id[5:].rsplit("-", 1)[0] for item_id in known if item_id.startswith("jira:")}
-    patterns = [("adr", re.compile(r"\bADR-\d+\b"))]
-    if projects:
-        names = "|".join(sorted(map(re.escape, projects)))
-        patterns.append(("jira", re.compile(rf"\b(?:{names})-\d+\b")))
-
-    rows = []
-    for item_id, content in items:
-        for kind, pattern in patterns:
-            for key in sorted(set(pattern.findall(content))):
-                target = f"{kind}:{key}"
-                if target != item_id:
-                    rows.append((item_id, target, "explicit_id", 1.0, target in known))
-    _insert(con, "refs", rows)
-
-
 def connect(db_path: Path, read_only: bool = False) -> duckdb.DuckDBPyConnection:
     if read_only and not db_path.exists():
         raise ChronoTraceError("Nothing is loaded yet. Run `chronotrace load` first.")
@@ -258,7 +239,7 @@ def load(db_path: Path, data_dir: Path, repo: Path) -> LoadReport:
             _load_commits(con, repo)
             _load_adrs(con, repo)
             _load_meetings(con, data_dir / "meetings")
-            _find_refs(con)
+            find_links(con)
         except Exception:
             con.rollback()
             raise
@@ -273,6 +254,16 @@ def load(db_path: Path, data_dir: Path, repo: Path) -> LoadReport:
     return LoadReport(dict(counts), noise, duplicates, missing)
 
 
+def matching_lines(content: str, title: str, text: str) -> list[str]:
+    """Up to three lines that contain the text and are not already in the title.
+
+    When only the title or author matched, the first line is returned instead.
+    """
+    lines = [line.strip() for line in content.splitlines() if line.strip()]
+    matches = [line for line in lines if text.lower() in line.lower()]
+    return [line for line in (matches or lines[:1]) if line not in title][:3]
+
+
 def find(
     db_path: Path, text: str, since: datetime | None = None, until: datetime | None = None
 ) -> list[tuple]:
@@ -283,7 +274,9 @@ def find(
                 """
                 SELECT happened_at, source, title, author, content, id FROM all_sources
                 WHERE NOT is_noise
-                  AND contains(lower(title || ' ' || content), lower($text))
+                  AND contains(
+                      lower(concat_ws(' ', title, author, content)), lower($text)
+                  )
                   AND ($since::TIMESTAMP IS NULL OR happened_at >= $since::TIMESTAMP)
                   AND ($until::TIMESTAMP IS NULL
                        OR happened_at < $until::TIMESTAMP + INTERVAL 1 DAY)

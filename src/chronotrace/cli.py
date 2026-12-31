@@ -12,9 +12,13 @@ from rich.markup import escape
 from chronotrace.checks import run_checks
 from chronotrace.config import load_settings
 from chronotrace.errors import ChronoTraceError
+from chronotrace.graph import build_graph, open_graph
 from chronotrace.load import find as find_items
 from chronotrace.load import load as load_sources
+from chronotrace.load import matching_lines
 from chronotrace.sample import SAMPLE_DIR, SAMPLE_REPO, build_sample_repo
+from chronotrace.why import Event
+from chronotrace.why import why as tell_why
 
 app = typer.Typer(
     help="Trace code back to the tickets, discussions and decisions behind it.",
@@ -62,9 +66,10 @@ def sample() -> None:
 
 @app.command()
 def load() -> None:
-    """Load the sample shop's sources into DuckDB."""
+    """Load the sample shop into DuckDB and build the graph."""
+    settings = load_settings()
     with _working("Loading sources..."):
-        report = load_sources(load_settings().duckdb_path, SAMPLE_DIR, SAMPLE_REPO)
+        report = load_sources(settings.duckdb_path, SAMPLE_DIR, SAMPLE_REPO)
     for source, count in report.counts.items():
         console.print(f"[green]OK  [/] {source:<8} {count:>4}")
     console.print(
@@ -77,7 +82,10 @@ def load() -> None:
             f"[yellow]Note[/] {name} is mentioned in {escape(source)} but does not exist.",
             soft_wrap=True,
         )
-    console.print("\nTry:  uv run chronotrace find tax --since 2024-06-01 --until 2024-06-30")
+    with _working("Building the graph..."), open_graph(settings) as driver:
+        nodes, links = build_graph(driver, settings.duckdb_path)
+    console.print(f"\n[green]OK  [/] graph    {nodes} nodes, {links} links")
+    console.print("\nTry:  uv run chronotrace why shop/tax.py")
 
 
 @app.command()
@@ -102,8 +110,41 @@ def find(
             f"[cyan]{happened_at:%Y-%m-%d}[/]  {source:<8} [bold]{escape(title)}[/]{byline}",
             soft_wrap=True,
         )
-        matches = [line.strip() for line in content.splitlines() if text.lower() in line.lower()]
-        for line in [line for line in matches if line not in title][:3]:
+        for line in matching_lines(content, title, text):
             console.print(f"            {escape(line)}", soft_wrap=True)
         console.print(f"            [dim]{escape(item_id)}[/]", soft_wrap=True)
     console.print(f"\n{len(rows)} found.")
+
+
+def _print_event(event: Event, show_text: bool = True) -> None:
+    details = " | ".join(d for d in (event.author, event.status) if d)
+    details = f"  [dim]{escape(details)}[/]" if details else ""
+    guess = "  [yellow]possible link[/]" if event.confidence < 0.9 else ""
+    console.print(
+        f"[cyan]{event.happened_at:%Y-%m-%d}[/]  {event.source:<8} [bold]{escape(event.title)}[/]"
+        f"{details}{guess}",
+        soft_wrap=True,
+    )
+    for line in (event.text or "").splitlines() if show_text else ():
+        if line.strip():
+            console.print(f"            {escape(line)}", soft_wrap=True)
+
+
+@app.command()
+def why(
+    subject: Annotated[str, typer.Argument(help="A file, ticket, ADR, commit or feature.")],
+) -> None:
+    """Show the history and decisions behind something, oldest first."""
+    settings = load_settings()
+    with _working("Following links..."), open_graph(settings) as driver:
+        story = tell_why(driver, settings.duckdb_path, subject)
+    console.print(f"[bold]{escape(story.name)}[/]\n")
+    for event in story.events:
+        _print_event(event)
+    if not story.has_reason:
+        console.print("\n[yellow]No ticket, decision or discussion explains these commits.[/]")
+    if story.still_open:
+        console.print("\n[bold]Still open in the same feature[/]")
+        shown = {event.id for event in story.events}
+        for event in story.still_open:
+            _print_event(event, show_text=event.id not in shown)
