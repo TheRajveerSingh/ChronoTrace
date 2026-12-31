@@ -1,0 +1,14 @@
+[
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "Morning all :wave:",
+    "ts": "1704873660.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": ":tada:",
+    "ts": "1704888660.000100"
+  }
+]

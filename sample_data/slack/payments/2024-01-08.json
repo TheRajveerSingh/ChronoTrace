@@ -1,0 +1,22 @@
+[
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "We need tax on checkout before launch. We only sell in the UK for now, so can we keep it simple?",
+    "ts": "1704708120.000100"
+  },
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "A flat 20% would cover UK VAT. One constant, no lookup table. We can revisit when we sell abroad.",
+    "ts": "1704708360.000100",
+    "thread_ts": "1704708120.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "Approved.",
+    "ts": "1704708540.000100",
+    "thread_ts": "1704708120.000100"
+  }
+]

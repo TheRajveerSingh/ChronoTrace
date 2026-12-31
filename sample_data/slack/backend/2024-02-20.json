@@ -1,0 +1,15 @@
+[
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "The monitoring account (user 9999) places a test order every hour and the warehouse keeps shipping them. I'm making fulfilment skip that user.",
+    "ts": "1708438860.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "Good catch, go ahead.",
+    "ts": "1708439100.000100",
+    "thread_ts": "1708438860.000100"
+  }
+]

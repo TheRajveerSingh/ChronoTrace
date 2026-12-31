@@ -1,0 +1,38 @@
+[
+  {
+    "id": "U01",
+    "name": "priya",
+    "profile": {
+      "real_name": "Priya Nair",
+      "email": "priya@example.com",
+      "title": "Product Manager"
+    }
+  },
+  {
+    "id": "U02",
+    "name": "marcus",
+    "profile": {
+      "real_name": "Marcus Lee",
+      "email": "marcus@example.com",
+      "title": "Engineering Lead"
+    }
+  },
+  {
+    "id": "U03",
+    "name": "tom",
+    "profile": {
+      "real_name": "Tom Alvarez",
+      "email": "tom@example.com",
+      "title": "Backend Engineer"
+    }
+  },
+  {
+    "id": "U04",
+    "name": "sofia",
+    "profile": {
+      "real_name": "Sofia Rossi",
+      "email": "sofia@example.com",
+      "title": "Backend Engineer"
+    }
+  }
+]

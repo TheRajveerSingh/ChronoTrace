@@ -1,0 +1,20 @@
+[
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "Raised PROJ-101 for the checkout tax.",
+    "ts": "1704791700.000100"
+  },
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "thanks",
+    "ts": "1704791760.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "brb",
+    "ts": "1704803400.000100"
+  }
+]

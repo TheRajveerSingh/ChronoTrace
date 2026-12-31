@@ -1,0 +1,14 @@
+[
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "Germany and France go live this week!",
+    "ts": "1717405200.000100"
+  },
+  {
+    "type": "message",
+    "user": "U03",
+    "text": ":rocket: :rocket:",
+    "ts": "1717405260.000100"
+  }
+]

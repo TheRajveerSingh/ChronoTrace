@@ -1,0 +1,200 @@
+{
+  "issues": [
+    {
+      "key": "PROJ-101",
+      "fields": {
+        "summary": "Add tax to checkout",
+        "description": "Charge tax at checkout. We only sell in the UK at launch, so a flat 20% rate is enough.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2024-01-09T09:12:00.000+0000",
+        "resolutiondate": "2024-01-10T16:00:00.000+0000",
+        "assignee": {
+          "displayName": "Tom Alvarez",
+          "emailAddress": "tom@example.com"
+        },
+        "reporter": {
+          "displayName": "Priya Nair",
+          "emailAddress": "priya@example.com"
+        },
+        "labels": [
+          "checkout"
+        ]
+      }
+    },
+    {
+      "key": "PROJ-104",
+      "fields": {
+        "summary": "Let customers log in",
+        "description": "Customers need accounts so they can see past orders.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2024-01-18T10:00:00.000+0000",
+        "resolutiondate": "2024-01-23T15:00:00.000+0000",
+        "assignee": {
+          "displayName": "Sofia Rossi",
+          "emailAddress": "sofia@example.com"
+        },
+        "reporter": {
+          "displayName": "Priya Nair",
+          "emailAddress": "priya@example.com"
+        },
+        "labels": [
+          "login"
+        ]
+      }
+    },
+    {
+      "key": "PROJ-110",
+      "fields": {
+        "summary": "Trial loyalty points at checkout",
+        "description": "Give one point per pound spent. This is a trial; we decide in April whether to keep it.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Closed"
+        },
+        "resolution": {
+          "name": "Won't Do"
+        },
+        "created": "2024-02-12T10:40:00.000+0000",
+        "resolutiondate": "2024-04-15T09:35:00.000+0000",
+        "assignee": {
+          "displayName": "Sofia Rossi",
+          "emailAddress": "sofia@example.com"
+        },
+        "reporter": {
+          "displayName": "Priya Nair",
+          "emailAddress": "priya@example.com"
+        },
+        "labels": [
+          "loyalty"
+        ]
+      }
+    },
+    {
+      "key": "PROJ-118",
+      "fields": {
+        "summary": "Logging out does not end the session",
+        "description": "A copied login token keeps working after the customer logs out.",
+        "issuetype": {
+          "name": "Bug"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2024-03-01T12:00:00.000+0000",
+        "resolutiondate": "2024-03-05T15:40:00.000+0000",
+        "assignee": {
+          "displayName": "Tom Alvarez",
+          "emailAddress": "tom@example.com"
+        },
+        "reporter": {
+          "displayName": "Marcus Lee",
+          "emailAddress": "marcus@example.com"
+        },
+        "labels": [
+          "login"
+        ]
+      }
+    },
+    {
+      "key": "PROJ-138",
+      "fields": {
+        "summary": "Tax shows fractions of a penny",
+        "description": "Tax on some orders is shown with three decimal places. Round it to whole pennies.",
+        "issuetype": {
+          "name": "Bug"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2024-06-07T09:00:00.000+0000",
+        "resolutiondate": "2024-06-10T11:30:00.000+0000",
+        "assignee": {
+          "displayName": "Tom Alvarez",
+          "emailAddress": "tom@example.com"
+        },
+        "reporter": {
+          "displayName": "Priya Nair",
+          "emailAddress": "priya@example.com"
+        },
+        "labels": [
+          "checkout"
+        ]
+      }
+    },
+    {
+      "key": "PROJ-140",
+      "fields": {
+        "summary": "Charge tax by customer country",
+        "description": "Replace the flat 20% rate with the VAT rate of the customer's country. Agreed in the pricing review on 5 June.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "To Do"
+        },
+        "resolution": null,
+        "created": "2024-06-06T09:30:00.000+0000",
+        "resolutiondate": null,
+        "assignee": {
+          "displayName": "Tom Alvarez",
+          "emailAddress": "tom@example.com"
+        },
+        "reporter": {
+          "displayName": "Priya Nair",
+          "emailAddress": "priya@example.com"
+        },
+        "labels": [
+          "checkout"
+        ]
+      }
+    },
+    {
+      "key": "PROJ-147",
+      "fields": {
+        "summary": "German customer charged 20% VAT",
+        "description": "An order shipped to Berlin was taxed at 20%. The rate in Germany is 19%.",
+        "issuetype": {
+          "name": "Bug"
+        },
+        "status": {
+          "name": "To Do"
+        },
+        "resolution": null,
+        "created": "2024-06-20T08:45:00.000+0000",
+        "resolutiondate": null,
+        "assignee": null,
+        "reporter": {
+          "displayName": "Priya Nair",
+          "emailAddress": "priya@example.com"
+        },
+        "labels": [
+          "checkout"
+        ]
+      }
+    }
+  ]
+}

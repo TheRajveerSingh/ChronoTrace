@@ -1,0 +1,14 @@
+[
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "A customer in Germany says we charged 20% VAT instead of 19%. Logged as PROJ-147.",
+    "ts": "1718873400.000100"
+  },
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "A customer in Germany says we charged 20% VAT instead of 19%. Logged as PROJ-147.",
+    "ts": "1718873400.000100"
+  }
+]

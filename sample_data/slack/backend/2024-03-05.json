@@ -1,0 +1,15 @@
+[
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "PROJ-118 is merged. Logins now use server-side sessions, see ADR-003.",
+    "ts": "1709653500.000100"
+  },
+  {
+    "type": "message",
+    "subtype": "bot_message",
+    "bot_id": "B01",
+    "text": "Build #212 passed on main",
+    "ts": "1709653800.000100"
+  }
+]

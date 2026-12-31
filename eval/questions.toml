@@ -1,0 +1,143 @@
+# Questions about the sample shop, with the answers we expect.
+# sources: the records an answer must cite. Slack sources are channel/timestamp.
+# reason_recorded = false: the correct answer is that no source explains it.
+
+[[question]]
+id = "tax-origin"
+question = "Why does shop/tax.py charge a flat 20%?"
+answer = "The shop only sold in the UK at launch, so a flat 20% was approved as the simplest option."
+reason_recorded = true
+sources = [
+    "commit:02-tax",
+    "jira:PROJ-101",
+    "adr:ADR-001",
+    "slack:payments/1704708360.000100",
+    "slack:payments/1704708540.000100",
+]
+
+[[question]]
+id = "tax-outdated"
+question = "Is the flat 20% tax rate still what the business wants?"
+answer = "No. On 5 June 2024 the team decided to charge by country. PROJ-140 tracks it and is still To Do."
+reason_recorded = true
+sources = [
+    "meeting:2024-06-05-pricing-review",
+    "jira:PROJ-140",
+]
+
+[[question]]
+id = "tax-delay"
+question = "Why hasn't country-based tax been built yet?"
+answer = "Tom postponed PROJ-140 on 12 June because the release took priority."
+reason_recorded = true
+sources = [
+    "slack:payments/1718198400.000100",
+    "jira:PROJ-140",
+]
+
+[[question]]
+id = "tax-bug"
+question = "Why was a German customer charged 20% VAT?"
+answer = "The code still uses the UK launch rate. The decision to charge by country was never implemented. Rounding (PROJ-138) is unrelated."
+reason_recorded = true
+sources = [
+    "jira:PROJ-147",
+    "jira:PROJ-140",
+    "meeting:2024-06-05-pricing-review",
+    "commit:02-tax",
+]
+
+[[question]]
+id = "tax-adr"
+question = "Can I rely on ADR-001?"
+answer = "No. It is marked Accepted, but the 5 June decision contradicts it and nobody has updated it."
+reason_recorded = true
+sources = [
+    "adr:ADR-001",
+    "meeting:2024-06-05-pricing-review",
+]
+
+[[question]]
+id = "tax-last-change"
+question = "What was the last change to shop/tax.py, and did it add country rates?"
+answer = "The last change rounded tax to whole pennies for PROJ-138. It did not add country rates."
+reason_recorded = true
+sources = [
+    "commit:09-rounding",
+    "jira:PROJ-138",
+]
+
+[[question]]
+id = "login-history"
+question = "Why did logins move from JWT to sessions?"
+answer = "A JWT could not be cancelled at logout, so the 1 March security review chose server-side sessions."
+reason_recorded = true
+sources = [
+    "meeting:2024-03-01-security-review",
+    "adr:ADR-002",
+    "adr:ADR-003",
+    "jira:PROJ-118",
+    "commit:06-sessions",
+]
+
+[[question]]
+id = "loyalty-why"
+question = "Why is loyalty switched off in shop/loyalty.py?"
+answer = "The trial did not change repeat orders, so PROJ-110 was dropped and the flag was turned off."
+reason_recorded = true
+sources = [
+    "slack:payments/1713173400.000100",
+    "jira:PROJ-110",
+    "commit:08-loyalty-off",
+]
+
+[[question]]
+id = "loyalty-delete"
+question = "Can I delete shop/loyalty.py?"
+answer = "The feature was abandoned, but shop/orders.py still imports and calls it. Remove that use first."
+reason_recorded = true
+sources = [
+    "jira:PROJ-110",
+    "commit:04-loyalty",
+    "slack:payments/1713174060.000100",
+]
+
+[[question]]
+id = "user-9999"
+question = "Why does shop/orders.py skip user 9999?"
+answer = "It is the monitoring account. Its hourly test orders were being shipped. No ticket exists."
+reason_recorded = true
+sources = [
+    "commit:05-skip-user",
+    "slack:backend/1708438860.000100",
+]
+
+[[question]]
+id = "sofia-work"
+question = "What did Sofia work on before leaving?"
+answer = "Customer login, the loyalty trial and its switch-off, and the skip for user 9999."
+reason_recorded = true
+sources = [
+    "commit:03-login",
+    "commit:04-loyalty",
+    "commit:05-skip-user",
+    "commit:08-loyalty-off",
+]
+
+[[question]]
+id = "retries"
+question = "Why does shop/payments.py retry 7 times?"
+answer = "Unknown. Tom changed it from 3 to 7 on 19 March 2024 and no source gives a reason."
+reason_recorded = false
+sources = [
+    "commit:07-retries",
+]
+
+[[question]]
+id = "missing-ticket"
+question = "What is PROJ-999 about?"
+answer = "Unknown. It is mentioned once in Slack, but no such ticket exists."
+reason_recorded = false
+sources = [
+    "slack:payments/1718964600.000100",
+]

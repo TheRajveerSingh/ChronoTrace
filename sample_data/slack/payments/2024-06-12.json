@@ -1,0 +1,15 @@
+[
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "Haven't started PROJ-140. The release is taking all my time, so I'll look into that later.",
+    "ts": "1718198400.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "ok",
+    "ts": "1718198640.000100",
+    "thread_ts": "1718198400.000100"
+  }
+]

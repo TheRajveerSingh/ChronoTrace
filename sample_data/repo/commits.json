@@ -1,0 +1,65 @@
+[
+  {
+    "id": "01-skeleton",
+    "author": "Marcus Lee",
+    "email": "marcus@example.com",
+    "date": "2024-01-08T09:00:00+00:00",
+    "message": "Start the shop"
+  },
+  {
+    "id": "02-tax",
+    "author": "Tom Alvarez",
+    "email": "tom@example.com",
+    "date": "2024-01-10T15:30:00+00:00",
+    "message": "PROJ-101: Add flat 20% tax to checkout\n\nSee ADR-001."
+  },
+  {
+    "id": "03-login",
+    "author": "Sofia Rossi",
+    "email": "sofia@example.com",
+    "date": "2024-01-23T14:20:00+00:00",
+    "message": "PROJ-104: Add customer login\n\nImplements ADR-002."
+  },
+  {
+    "id": "04-loyalty",
+    "author": "Sofia Rossi",
+    "email": "sofia@example.com",
+    "date": "2024-02-13T17:05:00+00:00",
+    "message": "PROJ-110: Add loyalty points trial"
+  },
+  {
+    "id": "05-skip-user",
+    "author": "Sofia Rossi",
+    "email": "sofia@example.com",
+    "date": "2024-02-20T14:50:00+00:00",
+    "message": "Skip fulfilment for user 9999"
+  },
+  {
+    "id": "06-sessions",
+    "author": "Tom Alvarez",
+    "email": "tom@example.com",
+    "date": "2024-03-05T15:30:00+00:00",
+    "message": "PROJ-118: Use server-side sessions\n\nImplements ADR-003, which replaces ADR-002."
+  },
+  {
+    "id": "07-retries",
+    "author": "Tom Alvarez",
+    "email": "tom@example.com",
+    "date": "2024-03-19T18:42:00+00:00",
+    "message": "Tweak retries"
+  },
+  {
+    "id": "08-loyalty-off",
+    "author": "Sofia Rossi",
+    "email": "sofia@example.com",
+    "date": "2024-04-15T11:10:00+00:00",
+    "message": "PROJ-110: Switch off loyalty points"
+  },
+  {
+    "id": "09-rounding",
+    "author": "Tom Alvarez",
+    "email": "tom@example.com",
+    "date": "2024-06-10T11:15:00+00:00",
+    "message": "PROJ-138: Round tax to whole pennies"
+  }
+]

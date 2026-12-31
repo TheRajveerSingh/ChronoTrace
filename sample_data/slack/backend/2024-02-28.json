@@ -1,0 +1,8 @@
+[
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "With JWT we can't log someone out straight away. A stolen token works until it expires.",
+    "ts": "1709136180.000100"
+  }
+]

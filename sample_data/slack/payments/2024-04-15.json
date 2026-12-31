@@ -1,0 +1,15 @@
+[
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "The loyalty trial didn't change repeat orders, so we're dropping PROJ-110. Please switch it off.",
+    "ts": "1713173400.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "I'll turn the flag off today. Removing the code can wait.",
+    "ts": "1713174060.000100",
+    "thread_ts": "1713173400.000100"
+  }
+]

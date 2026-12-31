@@ -20,3 +20,15 @@ Thumbs.db
 # Temp
 *.log
 *.tmp
+
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+
+# Local databases and the generated sample repository
+/data/

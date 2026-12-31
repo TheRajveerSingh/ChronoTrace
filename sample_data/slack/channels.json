@@ -1,0 +1,14 @@
+[
+  {
+    "id": "C01",
+    "name": "general"
+  },
+  {
+    "id": "C02",
+    "name": "payments"
+  },
+  {
+    "id": "C03",
+    "name": "backend"
+  }
+]
