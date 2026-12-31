@@ -8,7 +8,7 @@ import pytest
 
 from chronotrace.config import ROOT, Settings
 from chronotrace.errors import ChronoTraceError
-from chronotrace.graph import build_graph, open_graph
+from chronotrace.graph import build_graph, find_subject, open_graph
 from chronotrace.load import load
 from chronotrace.sample import SAMPLE_DIR, build_sample_repo
 from chronotrace.why import why
@@ -121,3 +121,13 @@ def test_a_ticket_that_does_not_exist_is_reported(graph):
     driver, db, _ = graph
     with pytest.raises(ChronoTraceError, match="Nothing called PROJ-999"):
         why(driver, db, "PROJ-999")
+
+
+def test_a_moved_file_is_found_by_its_old_or_new_name(graph):
+    driver, _, _ = graph
+    driver.execute_query(
+        "CREATE (:File {id: 'file:new/m.py', path: 'new/m.py', active: true})"
+        "-[:RENAMED_FROM]->(:File {id: 'file:old/m.py', path: 'old/m.py', active: false})"
+    )
+    for name in ("m.py", "old/m.py", "new/m.py"):
+        assert find_subject(driver, name)[0] == "new/m.py"

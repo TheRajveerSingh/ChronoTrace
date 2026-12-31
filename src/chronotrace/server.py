@@ -4,6 +4,8 @@ Run with `python -m chronotrace.server`. The assistant starts it and talks to it
 stdin and stdout, so nothing here may print.
 """
 
+import logging
+import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import date, datetime, time
@@ -17,10 +19,15 @@ from pydantic import Field
 from chronotrace.config import load_settings
 from chronotrace.errors import ChronoTraceError
 from chronotrace.graph import open_graph
-from chronotrace.load import find, matching_lines
-from chronotrace.why import Event, Story, why
+from chronotrace.jira import Jira
+from chronotrace.load import connect, find, matching_lines
+from chronotrace.why import Event, Story, most_relevant, why
+
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 MAX_RESULTS = 40
+TEXT_LIMIT = 300  # characters per event, so an answer stays readable
+SUBJECT_TEXT_LIMIT = 4000
 DECISION_SOURCES = {"adr", "meeting", "jira"}
 
 INSTRUCTIONS = """\
@@ -29,13 +36,15 @@ messages, meetings and architecture decision records (ADRs).
 
 Choosing a tool: use trace_timeline when the question names a file, ticket, ADR, commit or
 feature. Use search_context for a topic, person or time period, or when you do not know what to
-trace. Use get_decision_history for only the formal decisions.
+trace. Use get_decision_history for only the formal decisions. Use
+get_jira_live only when the answer must be current, such as a ticket's status now.
 
 Answering:
 - Start with the direct answer, then the few events that support it. Cite IDs and dates.
 - Results are in date order. A later decision can overrule an earlier ticket or ADR, even one
   still marked Accepted. Point that out.
 - "possible link" marks a guess. Say so if the answer depends on it.
+- If results say that only recent history is loaded, the original reason may be older.
 - If no source gives a reason, say it was not recorded. Do not guess one.
 - ChronoTrace does not know which code calls which. Before saying code is safe to delete, search
   the code for uses.
@@ -73,12 +82,24 @@ def _heading(when: datetime, item_id: str, title: str, *details: str | None) -> 
     return f"- {when:%Y-%m-%d} [{_short(item_id)}] {title}{extra}"
 
 
-def _event(event: Event, with_text: bool = True) -> list[str]:
+def _clip(text: str | None, limit: int) -> list[str]:
+    text = text or ""
+    if len(text) > limit:
+        # Say who reviewed a commit even when its message is cut short.
+        reviewers = re.search(r"^Reviewers?:.*(?:\n.+)*", text, re.MULTILINE)
+        text = text[:limit].rstrip() + " [...]"
+        if reviewers and reviewers[0] not in text:
+            names = re.sub(r"\s*<[^>]*>", "", reviewers[0])
+            text += "\n" + " ".join(names.split())
+    return [f"    {line}" for line in text.splitlines() if line.strip()]
+
+
+def _event(event: Event, with_text: bool = True, limit: int = TEXT_LIMIT) -> list[str]:
     guess = "possible link" if event.confidence < 0.9 else None
     status = f"status: {event.status}" if event.status else None
     lines = [_heading(event.happened_at, event.id, event.title, event.author, status, guess)]
     if with_text:
-        lines += [f"    {line}" for line in (event.text or "").splitlines() if line.strip()]
+        lines += _clip(event.text, limit)
     return lines
 
 
@@ -89,14 +110,19 @@ def _story(name: str) -> Story:
 
 
 def _render(heading: str, events: list[Event], still_open: list[Event]) -> str:
-    # Keep the closest events when there are too many, but show them in date order.
-    closest = sorted(events, key=lambda event: event.steps)[:MAX_RESULTS]
-    shown = [event for event in events if event in closest]
+    shown = most_relevant(events, MAX_RESULTS)
+    single = sum(event.steps == 0 for event in events) == 1
     lines = [heading, ""]
     for event in shown:
-        lines += _event(event)
+        # Show more of the ticket or commit that was asked about.
+        lines += _event(
+            event, limit=SUBJECT_TEXT_LIMIT if single and event.steps == 0 else TEXT_LIMIT
+        )
     if len(shown) < len(events):
-        lines.append(f"({len(events) - len(shown)} more distant events not shown.)")
+        lines.append(
+            f"({len(events) - len(shown)} less relevant events not shown. "
+            "Trace a ticket or commit for more.)"
+        )
     if still_open:
         shown_ids = {event.id for event in shown}
         lines += ["", "Open tickets in the same feature:"]
@@ -114,6 +140,10 @@ def trace_timeline(subject: Subject) -> str:
     """
     story = _story(subject)
     text = _render(f"Timeline for {story.name}", story.events, story.still_open)
+    if story.loaded_since:
+        text += (
+            f"\n\nOnly history since {story.loaded_since:%Y-%m-%d} is loaded; older commits exist."
+        )
     if not story.has_reason:
         text += "\n\nNo ticket, decision or discussion is linked to these commits."
     return text
@@ -163,6 +193,53 @@ def search_context(
         lines += [f"    {line}" for line in matching_lines(content, title, text)]
     if len(rows) > len(shown):
         lines.append(f"({len(rows) - len(shown)} later results not shown. Narrow the dates.)")
+    return "\n".join(lines)
+
+
+@server.tool(
+    title="Get live Jira tickets",
+    annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
+    structured_output=False,
+)
+def get_jira_live(
+    query: Annotated[
+        str,
+        Field(description="A ticket key (KAFKA-17000) or a JQL query (project = KAFKA AND ...)."),
+    ],
+) -> str:
+    """Read tickets from Jira as they are right now. A single ticket includes recent comments."""
+    with _explain_errors():
+        with connect(load_settings().duckdb_path, read_only=True) as con:
+            url = con.execute("SELECT jira_url FROM project").fetchone()[0]
+        if not url:
+            raise ChronoTraceError("The loaded project has no live Jira. Use trace_timeline.")
+        single = re.fullmatch(r"[A-Za-z][A-Za-z0-9_]+-\d+", query.strip())
+        jql = f"key = {query.strip().upper()}" if single else query
+        fields = "summary,status,resolution,assignee,updated"
+        if single:
+            fields += ",description,comment"
+        with Jira(url) as jira:
+            issues, total = jira.search(jql, 20, fields)
+    if not issues:
+        return "Jira found no matching tickets."
+    lines = [f"{total} tickets in Jira now", ""]
+    for issue in issues:
+        f = issue["fields"]
+        status = f["status"]["name"]
+        if f["resolution"]:
+            status += f" ({f['resolution']['name']})"
+        assignee = (f["assignee"] or {}).get("displayName", "nobody")
+        lines.append(
+            f"- [jira:{issue['key']}] {f['summary']} | status: {status} | "
+            f"assigned to {assignee} | updated {f['updated'][:10]}"
+        )
+        lines += _clip(f.get("description"), SUBJECT_TEXT_LIMIT)
+        for comment in f.get("comment", {}).get("comments", [])[-10:]:
+            author = comment.get("author", {}).get("displayName", "unknown")
+            lines.append(f"  Comment, {comment['created'][:10]}, {author}:")
+            lines += _clip(comment["body"], 1000)
+    if total > len(issues):
+        lines.append(f"({total - len(issues)} more not shown. Narrow the query.)")
     return "\n".join(lines)
 
 

@@ -20,7 +20,8 @@ class Settings:
 def load_settings() -> Settings:
     load_dotenv(ROOT / ".env")
     return Settings(
-        neo4j_uri=os.getenv("NEO4J_URI", "bolt://localhost:7687"),
+        # Not "localhost": Windows tries IPv6 first, which adds two seconds to every call.
+        neo4j_uri=os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687"),
         neo4j_user=os.getenv("NEO4J_USER", "neo4j"),
         neo4j_password=os.getenv("NEO4J_PASSWORD", ""),
         # An absolute DUCKDB_PATH replaces ROOT; a relative one is joined to it.

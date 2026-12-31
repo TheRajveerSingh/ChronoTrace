@@ -7,6 +7,7 @@ from mcp import Client, StdioServerParameters
 from chronotrace.config import ROOT
 from chronotrace.load import load
 from chronotrace.sample import SAMPLE_DIR, build_sample_repo
+from chronotrace.server import _clip
 
 
 @pytest.fixture(scope="module")
@@ -40,7 +41,12 @@ def talk(environment, *calls):
 
 def test_tools_are_read_only_and_described(environment):
     tools, _ = talk(environment)
-    assert {t.name for t in tools} == {"trace_timeline", "get_decision_history", "search_context"}
+    assert {t.name for t in tools} == {
+        "trace_timeline",
+        "get_decision_history",
+        "search_context",
+        "get_jira_live",
+    }
     assert all(t.description and t.annotations.read_only_hint for t in tools)
 
 
@@ -62,3 +68,8 @@ def test_a_stopped_neo4j_gives_a_helpful_error(environment):
     _, (result,) = talk(environment, ("trace_timeline", {"subject": "shop/tax.py"}))
     assert result.is_error
     assert "chronotrace doctor" in result.content[0].text
+
+
+def test_reviewers_survive_shortening():
+    message = "x" * 50 + "\n\nReviewers: Ana Diaz <ana@example.com>, Bo Li\n <bo@example.com>"
+    assert _clip(message, 20)[-1].strip() == "Reviewers: Ana Diaz, Bo Li"

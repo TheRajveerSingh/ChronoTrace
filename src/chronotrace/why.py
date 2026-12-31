@@ -49,6 +49,7 @@ class Event:
     status: str | None
     confidence: float = 1.0
     steps: int = 0
+    rank: int = 0
 
 
 @dataclass(frozen=True)
@@ -56,10 +57,22 @@ class Story:
     name: str
     events: list[Event]
     still_open: list[Event]
+    loaded_since: datetime | None = None
 
     @property
     def has_reason(self) -> bool:
         return any(event.source != "commit" for event in self.events)
+
+
+def most_relevant(events: list[Event], limit: int) -> list[Event]:
+    """Pick the events to show, keeping date order.
+
+    Each commit comes with its direct links: the oldest commit first, then the newest ones.
+    More distant links only fill the space that is left.
+    """
+    ranked = sorted(events, key=lambda e: (max(e.steps - 1, 0), e.rank, e.steps))
+    chosen = {event.id for event in ranked[:limit]}
+    return [event for event in events if event.id in chosen]
 
 
 def why(driver: Driver, db_path: Path, name: str) -> Story:
@@ -72,6 +85,7 @@ def why(driver: Driver, db_path: Path, name: str) -> Story:
     tickets = [item_id for item_id in found if item_id.startswith("jira:")]
     open_ids = open_tickets(driver, tickets)
     with connect(db_path, read_only=True) as con:
+        since = con.execute("SELECT loaded_since FROM project").fetchone()[0]
         rows = con.execute(DETAILS, {"ids": list({*found, *open_ids})}).fetchall()
     details = {row[0]: row for row in rows}
 
@@ -82,8 +96,9 @@ def why(driver: Driver, db_path: Path, name: str) -> Story:
     return Story(
         name=proper_name,
         events=[
-            Event(*details[i], confidence=row["confidence"], steps=row["steps"])
+            Event(*details[i], confidence=row["confidence"], steps=row["steps"], rank=row["rank"])
             for i, row in found.items()
         ],
         still_open=[Event(*details[i]) for i in open_ids if i in details],
+        loaded_since=since,
     )

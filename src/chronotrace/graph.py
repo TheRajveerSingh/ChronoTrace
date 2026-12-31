@@ -15,11 +15,18 @@ from chronotrace.config import Settings
 from chronotrace.errors import ChronoTraceError
 from chronotrace.load import connect
 
+# A ticket with more links than this is an umbrella for unrelated work: show it, but do not
+# follow it further.
+MAX_LINKS = 25
+# "Still open in the same feature" only helps while the list is short.
+MAX_OPEN_TICKETS = 15
+FOLLOW = "MENTIONS|LIKELY_FROM|REPLIES_TO|SUPERSEDES"
+
 # Each query returns the node's id first; the other columns become properties.
 NODES = {
     "Feature": "SELECT DISTINCT 'feature:' || label AS id, label AS name "
-    "FROM (SELECT unnest(labels) AS label FROM jira_tickets)",
-    "Employee": "SELECT 'person:' || email AS id, name, email, role FROM people",
+    "FROM (SELECT unnest(features) AS label FROM jira_tickets)",
+    "Employee": "SELECT 'person:' || id AS id, name, role FROM people",
     "File": "SELECT 'file:' || path AS id, path AS name, path, "
     "arg_max(change, committed_at) <> 'D' AS active "
     "FROM commit_files JOIN commits ON commits.id = commit_id GROUP BY path",
@@ -46,13 +53,20 @@ LINKS = [
         "HAS_TICKET",
         "Feature",
         "JiraTicket",
-        "SELECT 'feature:' || unnest(labels) AS a, id AS b FROM jira_tickets",
+        "SELECT 'feature:' || unnest(features) AS a, id AS b FROM jira_tickets",
     ),
     (
         "TOUCHES",
         "Commit",
         "File",
         "SELECT commit_id AS a, 'file:' || path AS b, change FROM commit_files",
+    ),
+    (
+        "RENAMED_FROM",
+        "File",
+        "File",
+        "SELECT DISTINCT 'file:' || path AS a, 'file:' || old_path AS b FROM commit_files "
+        "WHERE change = 'R'",
     ),
     (
         "DOCUMENTED_IN",
@@ -104,7 +118,7 @@ LINKS = [
         "ATTENDED_BY",
         "Meeting",
         "Employee",
-        "SELECT m.id AS a, 'person:' || p.email AS b "
+        "SELECT m.id AS a, 'person:' || p.id AS b "
         "FROM meetings m JOIN people p ON list_contains(m.attendees, p.name)",
     ),
 ]
@@ -188,51 +202,95 @@ def find_subject(driver: Driver, name: str) -> tuple[str | None, list[str], list
 
     records, _, _ = driver.execute_query(
         "MATCH (f:File) WHERE f.path = $name OR f.path ENDS WITH '/' + $name "
-        "OR toLower(f.path) CONTAINS toLower($name) RETURN f.path AS path "
-        "ORDER BY f.path <> $name, path LIMIT 20",
+        "OR toLower(f.path) CONTAINS toLower($name) "
+        # Where the file is now, if it was moved after this path was last used.
+        "OPTIONAL MATCH (now:File {active: true})-[:RENAMED_FROM*1..5]->(f) WHERE NOT f.active "
+        "WITH f, min(now.path) AS moved_to "
+        "RETURN f.path AS path, coalesce(moved_to, f.path) AS current, f.active AS active "
+        "ORDER BY f.path <> $name, NOT f.path ENDS WITH '/' + $name, NOT f.active, path LIMIT 20",
         name=name,
     )
-    paths = [record["path"] for record in records]
-    matches = [name] if name in paths else [p for p in paths if p.endswith("/" + name)]
+    paths = list(dict.fromkeys(record["current"] for record in records))
+    exact = [record["current"] for record in records if record["path"] == name]
+    endings = [record for record in records if record["path"].endswith("/" + name)]
+    # Prefer files that still exist over deleted ones with the same name.
+    alive = [record["current"] for record in endings if record["active"]]
+    matches = exact or alive or list({record["current"] for record in endings})
     if len(matches) == 1:
         return matches[0], [f"file:{matches[0]}"], []
     return None, [], paths
 
 
 def trace(driver: Driver, start_ids: list[str], max_steps: int = 4) -> list[dict]:
-    """Everything linked to the starting points, oldest first. A file starts at its commits.
+    """Everything linked to the starting points, oldest first.
 
-    Each result has its number of steps from a start, and the lowest confidence of any
-    link on the way, so a guess early in the chain is not hidden by a certain link later.
+    A file starts at its commits, including those made before it was renamed. Each result has:
+    steps       how many links it is from a start
+    confidence  the lowest of any link on the way, so an early guess is not hidden
+    rank        how important its start is: the oldest first (why it exists), then the newest
     """
     records, _, _ = driver.execute_query(
         f"""
         MATCH (s:File|{_ANY}) WHERE s.id IN $ids
-        OPTIONAL MATCH (s)<-[:TOUCHES]-(c:Commit)
+        OPTIONAL MATCH (s)-[:RENAMED_FROM*0..5]->(:File)<-[:TOUCHES]-(c:Commit)
         WITH DISTINCT coalesce(c, s) AS start
-        MATCH p = (start)-[:MENTIONS|LIKELY_FROM|REPLIES_TO|SUPERSEDES*0..{int(max_steps)}]-(n)
-        WITH n, length(p) AS steps,
-             reduce(low = 1.0, r IN relationships(p) |
-                 CASE WHEN coalesce(r.confidence, 1.0) < low THEN r.confidence ELSE low END
-             ) AS confidence
-        ORDER BY steps, confidence DESC
-        WITH n, collect({{steps: steps, confidence: confidence}})[0] AS best
-        RETURN n.id AS id, best.steps AS steps, best.confidence AS confidence
-        ORDER BY n.happened_at, id
+        RETURN start.id AS id, start.happened_at AS date ORDER BY date, id
         """,
         ids=start_ids,
     )
-    return [record.data() for record in records]
+    starts = [record.data() for record in records]
+    found = {
+        start["id"]: start | {"steps": 0, "confidence": 1.0, "rank": rank}
+        for rank, start in enumerate(starts[:1] + starts[:0:-1])
+    }
+
+    edge = list(found)
+    for steps in range(1, max_steps + 1):
+        records, _, _ = driver.execute_query(
+            f"""
+            UNWIND $ids AS id
+            MATCH (a:{_ANY} {{id: id}})
+            WHERE $first OR COUNT {{ (a)-[:{FOLLOW}]-() }} <= $most
+            MATCH (a)-[r:{FOLLOW}]-(b)
+            RETURN a.id AS a, b.id AS id, b.happened_at AS date,
+                   coalesce(r.confidence, 1.0) AS confidence
+            """,
+            ids=edge,
+            first=steps == 1,
+            most=MAX_LINKS,
+        )
+        reached: dict[str, dict] = {}
+        for record in records:
+            came_from = found[record["a"]]
+            new = {
+                "id": record["id"],
+                "date": record["date"],
+                "steps": steps,
+                "confidence": min(record["confidence"], came_from["confidence"]),
+                "rank": came_from["rank"],
+            }
+            old = reached.get(new["id"])
+            better = not old or (-new["confidence"], new["rank"]) < (
+                -old["confidence"],
+                old["rank"],
+            )
+            if new["id"] not in found and better:
+                reached[new["id"]] = new
+        found |= reached
+        edge = list(reached)
+        if not edge:
+            break
+    return sorted(found.values(), key=lambda item: (item["date"], item["id"]))
 
 
 def open_tickets(driver: Driver, ticket_ids: list[str]) -> list[str]:
     """Unresolved tickets in the same features as the given tickets."""
     records, _, _ = driver.execute_query(
         """
-        MATCH (t:JiraTicket)<-[:HAS_TICKET]-(:Feature)-[:HAS_TICKET]->(o:JiraTicket)
+        MATCH (t:JiraTicket)<-[:HAS_TICKET]-(f:Feature)-[:HAS_TICKET]->(o:JiraTicket)
         WHERE t.id IN $ids AND o.resolution IS NULL
         WITH DISTINCT o RETURN o.id AS id ORDER BY o.happened_at
         """,
         ids=ticket_ids,
     )
-    return [record["id"] for record in records]
+    return [record["id"] for record in records] if len(records) <= MAX_OPEN_TICKETS else []

@@ -19,11 +19,12 @@ from chronotrace.links import find_links
 from chronotrace.noise import noise_reason
 
 SCHEMA = """
-CREATE OR REPLACE TABLE people (email TEXT PRIMARY KEY, name TEXT, role TEXT);
+CREATE OR REPLACE TABLE people (id TEXT PRIMARY KEY, name TEXT, role TEXT);
+CREATE OR REPLACE TABLE project (loaded_since TIMESTAMP, jira_url TEXT);
 CREATE OR REPLACE TABLE jira_tickets (
     id TEXT PRIMARY KEY, key TEXT, title TEXT, description TEXT, type TEXT, status TEXT,
     resolution TEXT, created_at TIMESTAMP, resolved_at TIMESTAMP, assignee TEXT, reporter TEXT,
-    labels TEXT[]
+    features TEXT[]
 );
 CREATE OR REPLACE TABLE slack_messages (
     id TEXT PRIMARY KEY, channel TEXT, author TEXT, text TEXT, sent_at TIMESTAMP,
@@ -50,21 +51,22 @@ CREATE OR REPLACE TABLE refs (
     target_exists BOOLEAN
 );
 CREATE OR REPLACE VIEW all_sources AS
-    SELECT id, 'jira' AS source, key || ': ' || title AS title,
+    SELECT jira_tickets.id, 'jira' AS source, key || ': ' || title AS title,
            title || chr(10) || coalesce(description, '') AS content,
            coalesce(p.name, reporter) AS author, created_at AS happened_at, false AS is_noise
-    FROM jira_tickets LEFT JOIN people p ON p.email = reporter
+    FROM jira_tickets LEFT JOIN people p ON p.id = reporter
     UNION ALL
-    SELECT id, 'slack', '#' || channel, text, coalesce(p.name, author), sent_at, is_noise
-    FROM slack_messages LEFT JOIN people p ON p.email = author
+    SELECT slack_messages.id, 'slack', '#' || channel, text,
+           coalesce(p.name, author), sent_at, is_noise
+    FROM slack_messages LEFT JOIN people p ON p.id = author
     UNION ALL
-    SELECT id, 'commit', split_part(message, chr(10), 1),
+    SELECT commits.id, 'commit', split_part(message, chr(10), 1),
            message || chr(10) || coalesce((
                SELECT string_agg(path, chr(10) ORDER BY path)
                FROM commit_files WHERE commit_id = commits.id
            ), ''),
            coalesce(p.name, author), committed_at, false
-    FROM commits LEFT JOIN people p ON p.email = author
+    FROM commits LEFT JOIN people p ON p.id = author
     UNION ALL
     SELECT id, 'adr', key || ': ' || title, body, NULL, decided_at, false FROM adrs
     UNION ALL
@@ -102,12 +104,38 @@ def _insert(con, table: str, rows: list[tuple]) -> None:
         con.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
 
 
-def _load_jira(con, folder: Path) -> None:
-    rows = {}
-    for issue in _json(folder / "issues.json")["issues"]:
-        f = issue["fields"]
-        rows[issue["key"]] = (
-            f"jira:{issue['key']}",
+class People:
+    """Everyone seen so far. The same email, or failing that the same name, is one person."""
+
+    def __init__(self) -> None:
+        self.rows: dict[str, tuple[str, str, str | None]] = {}
+        self._by_name: dict[str, str] = {}
+
+    def add(self, person_id: str, name: str, role: str | None = None) -> str:
+        known = person_id if person_id in self.rows else self._by_name.get(name.lower())
+        if known:
+            return known
+        self.rows[person_id] = (person_id, name, role)
+        self._by_name[name.lower()] = person_id
+        return person_id
+
+    def add_jira(self, user: dict | None) -> str | None:
+        if not user:
+            return None
+        # Public Jira sites hide email addresses.
+        person_id = user.get("emailAddress") or f"jira:{user.get('name') or user['displayName']}"
+        return self.add(person_id, user["displayName"])
+
+
+def _load_jira(con, issues: list[dict], people: People) -> None:
+    rows, links = {}, set()
+    for issue in issues:
+        f, ticket_id = issue["fields"], f"jira:{issue['key']}"
+        # Components say which part of the product a ticket is about; labels are a fallback.
+        parts = f["components"] if "components" in f else None
+        features = [c["name"] for c in parts] if parts is not None else f.get("labels", [])
+        rows[ticket_id] = (
+            ticket_id,
             issue["key"],
             f["summary"],
             f["description"],
@@ -116,17 +144,26 @@ def _load_jira(con, folder: Path) -> None:
             (f["resolution"] or {}).get("name"),
             _utc(f["created"]),
             _utc(f["resolutiondate"]),
-            (f["assignee"] or {}).get("emailAddress"),
-            (f["reporter"] or {}).get("emailAddress"),
-            f["labels"],
+            people.add_jira(f["assignee"]),
+            people.add_jira(f["reporter"]),
+            features,
         )
+        if parent := f.get("parent"):
+            links.add((ticket_id, f"jira:{parent['key']}", "part of"))
+        for link in f.get("issuelinks", []):
+            # Jira lists each link on both tickets, so keep only one direction.
+            if other := link.get("outwardIssue"):
+                links.add((ticket_id, f"jira:{other['key']}", link["type"]["outward"]))
     _insert(con, "jira_tickets", list(rows.values()))
+    known = [(a, b, "jira_link", 1.0, why, True) for a, b, why in links if a in rows and b in rows]
+    _insert(con, "refs", sorted(known))
 
 
-def _load_slack(con, folder: Path) -> int:
+def _load_slack(con, folder: Path, people: People) -> int:
     """Load messages and people; return how many duplicates were skipped."""
     users = {user["id"]: user["profile"] for user in _json(folder / "users.json")}
-    _insert(con, "people", [(u["email"], u["real_name"], u["title"]) for u in users.values()])
+    for user in users.values():
+        people.add(user["email"], user["real_name"], user["title"])
     first_names = {u["real_name"].split()[0].lower() for u in users.values()}
 
     messages, duplicates = {}, 0
@@ -156,17 +193,24 @@ def _load_slack(con, folder: Path) -> int:
     return duplicates
 
 
-def _load_commits(con, repo: Path) -> None:
-    log = run_git(repo, "log", "--name-status", "--format=%x1e%H%x1f%ae%x1f%aI%x1f%B%x1f")
+def _load_commits(con, repo: Path, people: People, since: datetime | None) -> None:
+    window = [f"--since={since.isoformat()}"] if since else []
+    log = run_git(
+        repo, "log", *window, "--find-renames", "--name-status",
+        "--format=%x1e%H%x1f%aE%x1f%aN%x1f%cI%x1f%B%x1f",
+    )  # fmt: skip
     commits, files = [], []
     for record in log.split("\x1e")[1:]:
-        commit_hash, email, date, message, changes = record.split("\x1f")
+        commit_hash, email, name, date, message, changes = record.split("\x1f")
         commit_id = f"commit:{commit_hash}"
-        commits.append((commit_id, commit_hash, email, message.strip(), _utc(date)))
+        author = people.add(email, name)
+        commits.append((commit_id, commit_hash, author, message.strip(), _utc(date)))
         for line in changes.strip().splitlines():
             change, *paths = line.split("\t")
             old_path = paths[0] if len(paths) == 2 else None  # renames list both paths
             files.append((commit_id, paths[-1], change[0], old_path))
+            if change[0] == "R":
+                files.append((commit_id, old_path, "D", None))
     _insert(con, "commits", commits)
     _insert(con, "commit_files", files)
 
@@ -180,14 +224,14 @@ def _field(name: str, text: str, file: Path) -> str:
 
 def _load_adrs(con, repo: Path) -> None:
     rows = []
-    for file in sorted((repo / "docs" / "adr").glob("*.md")):
-        text = file.read_text(encoding="utf-8")
+    paths = run_git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", "docs/adr/").splitlines()
+    for path in sorted(p for p in paths if re.search(r"/ADR-\d+[^/]*\.md$", p)):
+        text, file = run_git(repo, "show", f"HEAD:{path}"), Path(path)
         heading = re.match(r"# (ADR-\d+): (.+)", text)
         if not heading:
             raise ChronoTraceError(f"{file} must start with '# ADR-<number>: <title>'.")
         key, title = heading.groups()
         status, date = _field("Status", text, file), _utc(_field("Date", text, file))
-        path = file.relative_to(repo).as_posix()
         rows.append((f"adr:{key}", key, title.strip(), status, date, path, text))
     _insert(con, "adrs", rows)
 
@@ -226,19 +270,33 @@ def connect(db_path: Path, read_only: bool = False) -> duckdb.DuckDBPyConnection
         ) from exc
 
 
-def load(db_path: Path, data_dir: Path, repo: Path) -> LoadReport:
-    if not (repo / ".git").exists():
+def load(
+    db_path: Path,
+    data_dir: Path | None,
+    repo: Path,
+    issues: list[dict] | None = None,
+    since: datetime | None = None,
+    jira_url: str | None = None,
+) -> LoadReport:
+    """Load a repository, plus Slack, meetings and (unless given) tickets from data_dir."""
+    if not repo.exists():
         raise ChronoTraceError(f"No Git repository at {repo}. Run `chronotrace sample` first.")
+    if issues is None:
+        issues = _json(data_dir / "jira" / "issues.json")["issues"] if data_dir else []
+    people, duplicates = People(), 0
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with connect(db_path) as con:
         con.begin()
         try:
             con.execute(SCHEMA)
-            _load_jira(con, data_dir / "jira")
-            duplicates = _load_slack(con, data_dir / "slack")
-            _load_commits(con, repo)
+            con.execute("INSERT INTO project VALUES (?, ?)", [since, jira_url])
+            if data_dir:
+                duplicates = _load_slack(con, data_dir / "slack", people)
+                _load_meetings(con, data_dir / "meetings")
+            _load_commits(con, repo, people, since)
+            _load_jira(con, issues, people)
             _load_adrs(con, repo)
-            _load_meetings(con, data_dir / "meetings")
+            _insert(con, "people", list(people.rows.values()))
             find_links(con)
         except Exception:
             con.rollback()

@@ -2,6 +2,7 @@
 
 method          confidence  meaning
 explicit_id     1.0         the text names a ticket or ADR, such as PROJ-101
+jira_link       1.0         the tickets are linked in Jira (added when tickets are loaded)
 meeting_title   0.9         the text names a recent meeting by its title
 shared_context  0.5         a guess: same person, close in time, and similar words
 """
@@ -73,7 +74,7 @@ def _shared_context(con, linked: set[tuple[str, str]]) -> list[tuple]:
                min(sent_at)
         FROM slack_messages WHERE NOT is_noise GROUP BY thread_id
         UNION ALL
-        SELECT m.id, transcript, list(p.email), held_at
+        SELECT m.id, transcript, list(p.id), held_at
         FROM meetings m JOIN people p ON list_contains(attendees, p.name)
         GROUP BY m.id, transcript, held_at
         """
