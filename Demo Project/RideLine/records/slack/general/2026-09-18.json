@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "Last day for Chloe. Thank you for everything!",
+    "thread_ts": "1789747200.000100",
+    "ts": "1789747200.000100"
+  },
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "bye Chloe :cry:",
+    "thread_ts": "1789747200.000100",
+    "ts": "1789747380.000100"
+  },
+  {
+    "type": "message",
+    "user": "U06",
+    "text": "good luck!",
+    "thread_ts": "1789747200.000100",
+    "ts": "1789747440.000100"
+  }
+]

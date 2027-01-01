@@ -1,0 +1,10 @@
+"""The bus companies that run our trips."""
+
+from rideline.models import Operator
+
+OPERATORS = {
+    operator.id: operator
+    for operator in (
+        Operator("OP-101", "NorthStar Coaches"),
+    )
+}

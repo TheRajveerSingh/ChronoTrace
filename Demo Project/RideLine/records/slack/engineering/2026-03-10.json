@@ -1,0 +1,9 @@
+[
+  {
+    "type": "message",
+    "bot_id": "B01",
+    "username": "deploybot",
+    "text": "Deployed rideline to production",
+    "ts": "1773150300.000100"
+  }
+]

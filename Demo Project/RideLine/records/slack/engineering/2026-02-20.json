@@ -1,0 +1,30 @@
+[
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "RIDE-7 says 48 hours. Do operators get paid on the same cut-off? If so I'd rather have one number for both.",
+    "thread_ts": "1771587000.000100",
+    "ts": "1771587000.000100"
+  },
+  {
+    "type": "message",
+    "user": "U06",
+    "text": "Yes. NorthStar's contract pays them half for anything cancelled in the last 48 hours.",
+    "thread_ts": "1771587000.000100",
+    "ts": "1771587720.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "Then one constant for both. Fewer ways to get it wrong.",
+    "thread_ts": "1771587000.000100",
+    "ts": "1771587900.000100"
+  },
+  {
+    "type": "message",
+    "user": "U03",
+    "text": ":+1:",
+    "thread_ts": "1771587000.000100",
+    "ts": "1771587960.000100"
+  }
+]

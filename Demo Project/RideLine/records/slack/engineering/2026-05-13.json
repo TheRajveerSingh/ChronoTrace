@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "Found RIDE-21. The hold ran out while the bank was still answering, so the seat went on sale again and then the payment arrived.",
+    "thread_ts": "1778668200.000100",
+    "ts": "1778668200.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "So we need to keep the seat a bit longer than we tell people.",
+    "thread_ts": "1778668200.000100",
+    "ts": "1778668560.000100"
+  },
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "Yes. Banks answer within two minutes, so 12 and not 10.",
+    "thread_ts": "1778668200.000100",
+    "ts": "1778668680.000100"
+  }
+]

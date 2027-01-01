@@ -7,7 +7,7 @@ Context isn't just necessary; it is the lens through which code becomes meaningf
 
 ![A file's history as a timeline: a Slack discussion, a ticket, a decision, the code change, and a later meeting that changed the decision](docs/timeline.png)
 
-**Contents:** [The problem](#the-problem) · [Our solution](#our-solution) · [See it solve real problems](#see-it-solve-real-problems) · [How it works](#how-it-works) · [Does it help?](#does-it-help) · [How the idea developed](#how-the-idea-developed) · [Try it yourself](#try-it-yourself) · [Use it on your own project](#use-it-on-your-own-project) · [Limits](#limits)
+**Contents:** [The problem](#the-problem) · [Our solution](#our-solution) · [See it solve real problems](#see-it-solve-real-problems) · [The demo project](#the-demo-project) · [How it works](#how-it-works) · [Does it help?](#does-it-help) · [How the idea developed](#how-the-idea-developed) · [Try it yourself](#try-it-yourself) · [Use it on your own project](#use-it-on-your-own-project) · [Limits](#limits)
 
 ## The problem
 
@@ -110,6 +110,16 @@ Search everything at once, by file name, ticket, person or any word:
 
 ![Searching for "login" finds a feature, a file, a decision, commits, a Slack message, a ticket and a meeting](docs/search.png)
 
+## The demo project
+
+The examples above are small. [RideLine](<Demo Project/RideLine/README.md>) is a whole one: a bus ticket company with a working website, and a problem to solve.
+
+![RideLine's cancel page promises free cancellation until 24 hours before departure, but offers only half the money back 30 hours before](<Demo Project/RideLine/pictures/problem.png>)
+
+A passenger is promised a full refund and offered half. The code runs, and its tests pass. There is an obvious one-line fix, and it would break a contract that the code never mentions. ChronoTrace shows why, and what to do instead.
+
+[Read the whole story, or try to solve it yourself](<Demo Project/RideLine/README.md>).
+
 ## How it works
 
 ```mermaid
@@ -201,6 +211,8 @@ You need [uv](https://docs.astral.sh/uv/), Git and Docker Desktop.
 6. Open the timeline page: `uv run chronotrace ui shop/tax.py`
 
 You can now follow the first, second, fourth and fifth problems above yourself. In the second, the meeting only appears once its decisions have been saved, as shown under [With an AI assistant](#with-an-ai-assistant).
+
+To load the demo project instead, run `uv run chronotrace demo`.
 
 ### The timeline page
 
@@ -322,5 +334,6 @@ Run the tests with `uv run pytest`. The graph tests start a temporary Neo4j of t
 | `sample_data/informal_meetings` | One more meeting, for the demo |
 | `eval/questions.toml` | Questions about the shop, with the answers and sources we expect |
 | `eval/results.md` | How well an assistant answers them, with and without ChronoTrace |
+| `Demo Project` | RideLine, a bus ticket company with a problem to solve |
 | `docs` | The pictures on this page |
 | `Initial Documentations` | Brainstorming and planning documents |

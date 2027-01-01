@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "A passenger cancelled 30 hours ahead and only got half back. She says our own website promised all of it. Is that a bug?",
+    "thread_ts": "1798535100.000100",
+    "ts": "1798535100.000100"
+  },
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "It's RIDE-47. She isn't the first this month.",
+    "thread_ts": "1798535100.000100",
+    "ts": "1798536060.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "The code says 48 hours and the tests pass. Can somebody find out what it should be?",
+    "thread_ts": "1798535100.000100",
+    "ts": "1798537680.000100"
+  }
+]

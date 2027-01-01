@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "For RIDE-2, how long should we keep a seat while somebody pays?",
+    "thread_ts": "1770890700.000100",
+    "ts": "1770890700.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "Ten minutes is what most sites do.",
+    "thread_ts": "1770890700.000100",
+    "ts": "1770891060.000100"
+  },
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "ok, 10 it is",
+    "thread_ts": "1770890700.000100",
+    "ts": "1770891120.000100"
+  }
+]

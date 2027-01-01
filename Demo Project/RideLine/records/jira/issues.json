@@ -1,0 +1,541 @@
+{
+  "issues": [
+    {
+      "key": "RIDE-1",
+      "fields": {
+        "summary": "Search trips by city",
+        "description": "Passengers pick a start and a destination and see the next trips.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-02-09T10:00:00.000+0000",
+        "resolutiondate": "2026-02-11T16:00:00.000+0000",
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "trips"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-2",
+      "fields": {
+        "summary": "Book a seat",
+        "description": "A seat must not be sold to somebody else while the passenger is paying.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-02-12T09:30:00.000+0000",
+        "resolutiondate": "2026-02-17T17:00:00.000+0000",
+        "assignee": {
+          "displayName": "Chloe Martin",
+          "emailAddress": "chloe@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "booking"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-4",
+      "fields": {
+        "summary": "Pay by card",
+        "description": "Charge the card once the seat is held.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-02-16T09:30:00.000+0000",
+        "resolutiondate": "2026-03-05T17:30:00.000+0000",
+        "assignee": {
+          "displayName": "Chloe Martin",
+          "emailAddress": "chloe@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "payments"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-7",
+      "fields": {
+        "summary": "Let passengers cancel",
+        "description": "Passengers can cancel online. Free with 48 hours notice, half back after that.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-02-19T10:15:00.000+0000",
+        "resolutiondate": "2026-02-24T15:30:00.000+0000",
+        "assignee": {
+          "displayName": "Chloe Martin",
+          "emailAddress": "chloe@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "cancellation"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-9",
+      "fields": {
+        "summary": "Website for launch",
+        "description": "Trips, my bookings, and cancelling. Plain and quick.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-02-25T11:00:00.000+0000",
+        "resolutiondate": "2026-03-10T15:00:00.000+0000",
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "website"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-11",
+      "fields": {
+        "summary": "Work out operator payouts",
+        "description": "Operators get the ticket price without our 10%. They get half when a passenger cancels late.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-02-26T09:00:00.000+0000",
+        "resolutiondate": "2026-03-02T12:30:00.000+0000",
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Farah Ali",
+          "emailAddress": "farah@rideline.example"
+        },
+        "labels": [
+          "payouts"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-14",
+      "fields": {
+        "summary": "Nightly bookings file for finance",
+        "description": "A CSV file every night with each booking, its refund and what we owe the operator.",
+        "issuetype": {
+          "name": "Task"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-03-16T14:00:00.000+0000",
+        "resolutiondate": "2026-03-20T11:00:00.000+0000",
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Farah Ali",
+          "emailAddress": "farah@rideline.example"
+        },
+        "labels": [
+          "finance"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-18",
+      "fields": {
+        "summary": "Add Coastline Travel and Valley Express",
+        "description": "Two new operators. Both signed the same contract terms as NorthStar Coaches.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-04-02T10:00:00.000+0000",
+        "resolutiondate": "2026-04-08T10:30:00.000+0000",
+        "assignee": {
+          "displayName": "Ben Carter",
+          "emailAddress": "ben@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "operators"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-19",
+      "fields": {
+        "summary": "Text passengers the day before",
+        "description": "Fewer people would miss their bus if we reminded them.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-04-09T13:00:00.000+0000",
+        "resolutiondate": "2026-04-15T16:00:00.000+0000",
+        "assignee": {
+          "displayName": "Chloe Martin",
+          "emailAddress": "chloe@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Emma Novak",
+          "emailAddress": "emma@rideline.example"
+        },
+        "labels": [
+          "reminders"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-21",
+      "fields": {
+        "summary": "Same seat sold twice",
+        "description": "Two passengers had tickets for the last seat on the 18:00 to Edinburgh. One had to stay behind. Both payments went through.",
+        "issuetype": {
+          "name": "Bug"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-05-11T08:20:00.000+0000",
+        "resolutiondate": "2026-05-13T19:00:00.000+0000",
+        "assignee": {
+          "displayName": "Chloe Martin",
+          "emailAddress": "chloe@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Emma Novak",
+          "emailAddress": "emma@rideline.example"
+        },
+        "labels": [
+          "booking"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-26",
+      "fields": {
+        "summary": "Strangers get texts about practice bookings",
+        "description": "When new support staff practise, they make bookings with Training Coaches and type any phone number. Real people got our reminder texts.",
+        "issuetype": {
+          "name": "Bug"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-06-22T09:40:00.000+0000",
+        "resolutiondate": "2026-06-24T12:00:00.000+0000",
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Emma Novak",
+          "emailAddress": "emma@rideline.example"
+        },
+        "labels": [
+          "reminders"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-30",
+      "fields": {
+        "summary": "Bookings API for the new accounting tool",
+        "description": "The new accounting tool reads bookings directly, so it can replace the nightly file from RIDE-14.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-07-06T10:30:00.000+0000",
+        "resolutiondate": "2026-07-15T15:00:00.000+0000",
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Farah Ali",
+          "emailAddress": "farah@rideline.example"
+        },
+        "labels": [
+          "finance"
+        ],
+        "issuelinks": [
+          {
+            "type": {
+              "name": "Relates",
+              "outward": "relates to",
+              "inward": "relates to"
+            },
+            "outwardIssue": {
+              "key": "RIDE-14"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "RIDE-33",
+      "fields": {
+        "summary": "Launch the phone app",
+        "description": "iPhone and Android, with the same features as the website.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-08-03T09:00:00.000+0000",
+        "resolutiondate": "2026-11-06T17:00:00.000+0000",
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "app"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-38",
+      "fields": {
+        "summary": "Free cancellation until 24 hours before departure",
+        "description": "Agreed in the Cancellation policy review. Passengers should get all their money back until 24 hours before departure, from 1 September.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "To Do"
+        },
+        "resolution": null,
+        "created": "2026-08-12T15:30:00.000+0000",
+        "resolutiondate": null,
+        "assignee": {
+          "displayName": "Chloe Martin",
+          "emailAddress": "chloe@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "cancellation"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-41",
+      "fields": {
+        "summary": "Show the refund before people cancel",
+        "description": "Support gets calls from people who did not know how much they would get back.",
+        "issuetype": {
+          "name": "Story"
+        },
+        "status": {
+          "name": "Done"
+        },
+        "resolution": {
+          "name": "Done"
+        },
+        "created": "2026-11-09T11:00:00.000+0000",
+        "resolutiondate": "2026-11-18T14:00:00.000+0000",
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Emma Novak",
+          "emailAddress": "emma@rideline.example"
+        },
+        "labels": [
+          "website"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-44",
+      "fields": {
+        "summary": "Seats stay blocked for 12 minutes, not 10",
+        "description": "The page says 10 minutes, but an unpaid seat is only free again after 12. Looks like a mistake. On busy days we lose sales.",
+        "issuetype": {
+          "name": "Bug"
+        },
+        "status": {
+          "name": "To Do"
+        },
+        "resolution": null,
+        "created": "2026-12-08T10:10:00.000+0000",
+        "resolutiondate": null,
+        "assignee": null,
+        "reporter": {
+          "displayName": "Anika Rao",
+          "emailAddress": "anika@rideline.example"
+        },
+        "labels": [
+          "booking"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-45",
+      "fields": {
+        "summary": "Delete code we no longer use",
+        "description": "Tidy up after the year's changes. The CSV export looks like a good start, as nothing imports it.",
+        "issuetype": {
+          "name": "Task"
+        },
+        "status": {
+          "name": "To Do"
+        },
+        "resolution": null,
+        "created": "2026-12-14T09:45:00.000+0000",
+        "resolutiondate": null,
+        "assignee": {
+          "displayName": "Diego Santos",
+          "emailAddress": "diego@rideline.example"
+        },
+        "reporter": {
+          "displayName": "Ben Carter",
+          "emailAddress": "ben@rideline.example"
+        },
+        "labels": [
+          "cleanup"
+        ],
+        "issuelinks": []
+      }
+    },
+    {
+      "key": "RIDE-47",
+      "fields": {
+        "summary": "Passenger got half back after cancelling 30 hours ahead",
+        "description": "Maya Patel cancelled Bristol to Brighton (Coastline Travel) 30 hours before departure. She paid £28 and got £14 back. Our cancel page told her £14, right below the text that says it is free until 24 hours before departure. She sent a screenshot.",
+        "issuetype": {
+          "name": "Bug"
+        },
+        "status": {
+          "name": "To Do"
+        },
+        "resolution": null,
+        "created": "2026-12-29T09:20:00.000+0000",
+        "resolutiondate": null,
+        "assignee": null,
+        "reporter": {
+          "displayName": "Emma Novak",
+          "emailAddress": "emma@rideline.example"
+        },
+        "labels": [
+          "cancellation"
+        ],
+        "issuelinks": []
+      }
+    }
+  ]
+}

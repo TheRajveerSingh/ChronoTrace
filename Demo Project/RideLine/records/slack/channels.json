@@ -1,0 +1,18 @@
+[
+  {
+    "id": "C01",
+    "name": "general"
+  },
+  {
+    "id": "C02",
+    "name": "engineering"
+  },
+  {
+    "id": "C03",
+    "name": "support"
+  },
+  {
+    "id": "C04",
+    "name": "finance"
+  }
+]

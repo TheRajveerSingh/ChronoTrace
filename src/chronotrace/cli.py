@@ -13,15 +13,22 @@ from rich.console import Console
 from rich.markup import escape
 
 from chronotrace.checks import run_checks
-from chronotrace.config import load_settings
+from chronotrace.config import Settings, load_settings
 from chronotrace.errors import ChronoTraceError
 from chronotrace.graph import build_graph, open_graph
 from chronotrace.impact import impact as find_impact
+from chronotrace.load import LoadReport, matching_lines
 from chronotrace.load import find as find_items
 from chronotrace.load import load as load_sources
-from chronotrace.load import matching_lines
 from chronotrace.project import load_project
-from chronotrace.sample import SAMPLE_DIR, SAMPLE_REPO, build_sample_repo
+from chronotrace.sample import (
+    DEMO_DIR,
+    DEMO_REPO,
+    SAMPLE_DIR,
+    SAMPLE_REPO,
+    build_demo_repo,
+    build_sample_repo,
+)
 from chronotrace.slack import Slack
 from chronotrace.web import serve
 from chronotrace.why import Event, most_relevant
@@ -82,6 +89,37 @@ def sample() -> None:
     console.print("\nNext:  uv run chronotrace load")
 
 
+def _finish_load(settings: Settings, report: LoadReport, example: str, complete: bool) -> None:
+    """Show what was loaded, then build the graph. Complete: the project's whole history is here."""
+    for source, count in report.counts.items():
+        console.print(f"[green]OK  [/] {source:<8} {count:>6}")
+    if report.python_files:
+        console.print(f"[green]OK  [/] code     {report.python_files:>6} Python files")
+    if "slack" in report.counts:
+        console.print(
+            f"\n{report.noise} Slack messages marked as noise (kept, but hidden from search)."
+            f"\n{report.duplicates} duplicate Slack messages skipped."
+        )
+    if report.changed_meetings:
+        console.print(
+            f"[yellow]Note[/] Meetings edited since they were read: {report.changed_meetings}. "
+            "Have them read again.",
+            soft_wrap=True,
+        )
+    if report.missing:
+        names = sorted({target.split(":", 1)[1] for _, target in report.missing})
+        reason = "do not exist" if complete else "are deleted, or outside what was loaded"
+        console.print(
+            f"[yellow]Note[/] {len(names)} mentioned tickets or ADRs {reason}: "
+            f"{', '.join(names[:5])}{', ...' if len(names) > 5 else ''}",
+            soft_wrap=True,
+        )
+    with _working("Building the graph..."), open_graph(settings) as driver:
+        nodes, links = build_graph(driver, settings.duckdb_path)
+    console.print(f"[green]OK  [/] graph    {nodes} nodes, {links} links")
+    console.print(f"\nTry:  uv run chronotrace why {example}")
+
+
 @app.command()
 def load(
     repo: Annotated[
@@ -134,34 +172,19 @@ def load(
                 meetings,
                 console.print,
             )
-    for source, count in report.counts.items():
-        console.print(f"[green]OK  [/] {source:<8} {count:>6}")
-    if report.python_files:
-        console.print(f"[green]OK  [/] code     {report.python_files:>6} Python files")
-    if "slack" in report.counts:
-        console.print(
-            f"\n{report.noise} Slack messages marked as noise (kept, but hidden from search)."
-            f"\n{report.duplicates} duplicate Slack messages skipped."
-        )
-    if report.changed_meetings:
-        console.print(
-            f"[yellow]Note[/] Meetings edited since they were read: {report.changed_meetings}. "
-            "Have them read again.",
-            soft_wrap=True,
-        )
-    if report.missing:
-        names = sorted({target.split(":", 1)[1] for _, target in report.missing})
-        reason = "do not exist" if repo is None else "are deleted, or outside what was loaded"
-        console.print(
-            f"[yellow]Note[/] {len(names)} mentioned tickets or ADRs {reason}: "
-            f"{', '.join(names[:5])}{', ...' if len(names) > 5 else ''}",
-            soft_wrap=True,
-        )
-    with _working("Building the graph..."), open_graph(settings) as driver:
-        nodes, links = build_graph(driver, settings.duckdb_path)
-    console.print(f"[green]OK  [/] graph    {nodes} nodes, {links} links")
     example = "shop/tax.py" if repo is None else "<file, ticket or commit>"
-    console.print(f"\nTry:  uv run chronotrace why {example}")
+    _finish_load(settings, report, example, complete=repo is None)
+
+
+@app.command()
+def demo() -> None:
+    """Load the demo project, RideLine. Replaces what was loaded before."""
+    settings = load_settings()
+    with _working("Building RideLine's history..."):
+        build_demo_repo()
+    with _working("Loading sources..."):
+        report = load_sources(settings.duckdb_path, DEMO_DIR / "records", DEMO_REPO)
+    _finish_load(settings, report, "rideline/cancellation.py", complete=True)
 
 
 @app.command()

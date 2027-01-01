@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "Is RIDE-38 in? The website has said 24 hours since Monday.",
+    "thread_ts": "1788430500.000100",
+    "ts": "1788430500.000100"
+  },
+  {
+    "type": "message",
+    "user": "U03",
+    "text": "Not yet. I'm helping with the app until I leave, so Diego will have to take it.",
+    "thread_ts": "1788430500.000100",
+    "ts": "1788432000.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "I'll pick it up once the app is out.",
+    "thread_ts": "1788430500.000100",
+    "ts": "1788432720.000100"
+  }
+]

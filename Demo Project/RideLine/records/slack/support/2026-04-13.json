@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "Two new people start today. Is there a safe way for them to practise making bookings?",
+    "thread_ts": "1776071700.000100",
+    "ts": "1776071700.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "I'll add an operator called Training Coaches. Use that one and nothing real happens.",
+    "thread_ts": "1776071700.000100",
+    "ts": "1776073200.000100"
+  },
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "great, thanks Ben",
+    "thread_ts": "1776071700.000100",
+    "ts": "1776073260.000100"
+  }
+]

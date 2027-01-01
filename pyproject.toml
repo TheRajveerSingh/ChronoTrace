@@ -32,7 +32,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["sample_data", "Initial Documentations"]
+extend-exclude = ["sample_data", "Demo Project", "Initial Documentations"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

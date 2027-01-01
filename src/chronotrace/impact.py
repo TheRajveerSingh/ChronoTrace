@@ -108,6 +108,8 @@ def _users(con, path: str, name: str | None, certain: bool = True) -> list[Use]:
         {"path": path, "name": name, "certain": certain},
     ).fetchall()
     uses = [Use(*row) for row in rows]
+    if not name:  # one line can use several things in the file
+        uses = list({(use.path, use.line, use.inside): use for use in uses}.values())
     # Code inside a class that uses its own methods is not outside use of the class.
     return [
         use

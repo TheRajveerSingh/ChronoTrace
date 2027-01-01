@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U06",
+    "text": "Could I get a file with all bookings every night? I'm copying them by hand.",
+    "thread_ts": "1773669000.000100",
+    "ts": "1773669000.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "Easy. Open a ticket and I'll do it this week.",
+    "thread_ts": "1773669000.000100",
+    "ts": "1773669720.000100"
+  },
+  {
+    "type": "message",
+    "user": "U06",
+    "text": "RIDE-14, thank you!",
+    "thread_ts": "1773669000.000100",
+    "ts": "1773669900.000100"
+  }
+]

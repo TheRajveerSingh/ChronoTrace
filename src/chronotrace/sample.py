@@ -1,4 +1,4 @@
-"""Build the sample shop's Git repository from the files in sample_data/repo.
+"""Build the Git repositories of the sample shop and the demo project from files.
 
 Git cannot store one repository inside another, so the history is kept as a manifest
 plus one folder of changed files per commit. Names and dates are fixed, which gives
@@ -17,6 +17,8 @@ from chronotrace.git import run_git
 
 SAMPLE_DIR = ROOT / "sample_data"
 SAMPLE_REPO = ROOT / "data" / "sample_repo"
+DEMO_DIR = ROOT / "Demo Project" / "RideLine"
+DEMO_REPO = ROOT / "data" / "demo_repo"
 MARKER = "chronotrace-sample"
 
 
@@ -40,9 +42,8 @@ def _remove_old(target: Path) -> None:
         raise SampleError(f"Cannot replace {target}. Close programs using it and retry.") from exc
 
 
-def build_sample_repo(target: Path = SAMPLE_REPO) -> dict[str, str]:
-    """Recreate the repository and return {manifest commit id: Git hash}."""
-    source = SAMPLE_DIR / "repo"
+def build_repo(source: Path, target: Path) -> dict[str, str]:
+    """Recreate a repository and return {manifest commit id: Git hash}."""
     commits = json.loads((source / "commits.json").read_text(encoding="utf-8"))
 
     _remove_old(target)
@@ -68,3 +69,11 @@ def build_sample_repo(target: Path = SAMPLE_REPO) -> dict[str, str]:
         run_git(target, "commit", "--quiet", "-m", commit["message"], env=identity)
         hashes[commit["id"]] = run_git(target, "rev-parse", "HEAD")
     return hashes
+
+
+def build_sample_repo(target: Path = SAMPLE_REPO) -> dict[str, str]:
+    return build_repo(SAMPLE_DIR / "repo", target)
+
+
+def build_demo_repo(target: Path = DEMO_REPO) -> dict[str, str]:
+    return build_repo(DEMO_DIR / "history", target)

@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "Somebody rang to ask why we keep texting them about a bus to Edinburgh. They've never heard of us.",
+    "thread_ts": "1782119400.000100",
+    "ts": "1782119400.000100"
+  },
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "It's our trainees! They type any number when they practise. Opened RIDE-26.",
+    "thread_ts": "1782119400.000100",
+    "ts": "1782120900.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "I'll leave out the training operator, OP-000.",
+    "thread_ts": "1782119400.000100",
+    "ts": "1782121800.000100"
+  }
+]

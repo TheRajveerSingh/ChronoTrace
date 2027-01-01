@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "We're live! :tada:",
+    "thread_ts": "1773223200.000100",
+    "ts": "1773223200.000100"
+  },
+  {
+    "type": "message",
+    "user": "U05",
+    "text": ":tada: :tada:",
+    "thread_ts": "1773223200.000100",
+    "ts": "1773223260.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "yay",
+    "thread_ts": "1773223200.000100",
+    "ts": "1773223320.000100"
+  }
+]

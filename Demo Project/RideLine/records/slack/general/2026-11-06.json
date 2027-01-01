@@ -1,0 +1,16 @@
+[
+  {
+    "type": "message",
+    "user": "U01",
+    "text": "The app is in both stores! :rocket:",
+    "thread_ts": "1793985000.000100",
+    "ts": "1793985000.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "nice",
+    "thread_ts": "1793985000.000100",
+    "ts": "1793985120.000100"
+  }
+]

@@ -1,0 +1,2 @@
+# Fixed line endings, so the demo patch applies on every system
+"Demo Project/**" text=auto eol=lf

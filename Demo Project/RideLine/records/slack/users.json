@@ -1,0 +1,56 @@
+[
+  {
+    "id": "U01",
+    "name": "anika",
+    "profile": {
+      "real_name": "Anika Rao",
+      "email": "anika@rideline.example",
+      "title": "Product Manager"
+    }
+  },
+  {
+    "id": "U02",
+    "name": "ben",
+    "profile": {
+      "real_name": "Ben Carter",
+      "email": "ben@rideline.example",
+      "title": "Engineering Lead"
+    }
+  },
+  {
+    "id": "U03",
+    "name": "chloe",
+    "profile": {
+      "real_name": "Chloe Martin",
+      "email": "chloe@rideline.example",
+      "title": "Backend Engineer"
+    }
+  },
+  {
+    "id": "U04",
+    "name": "diego",
+    "profile": {
+      "real_name": "Diego Santos",
+      "email": "diego@rideline.example",
+      "title": "Backend Engineer"
+    }
+  },
+  {
+    "id": "U05",
+    "name": "emma",
+    "profile": {
+      "real_name": "Emma Novak",
+      "email": "emma@rideline.example",
+      "title": "Customer Support"
+    }
+  },
+  {
+    "id": "U06",
+    "name": "farah",
+    "profile": {
+      "real_name": "Farah Ali",
+      "email": "farah@rideline.example",
+      "title": "Finance"
+    }
+  }
+]

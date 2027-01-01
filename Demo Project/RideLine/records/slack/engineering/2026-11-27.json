@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "From Monday we only ship urgent fixes until January. December is our busiest month.",
+    "thread_ts": "1795792800.000100",
+    "ts": "1795792800.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "RIDE-38 isn't done, so that moves to January then.",
+    "thread_ts": "1795792800.000100",
+    "ts": "1795793460.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "ok",
+    "thread_ts": "1795792800.000100",
+    "ts": "1795793580.000100"
+  }
+]

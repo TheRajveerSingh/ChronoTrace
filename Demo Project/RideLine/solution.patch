@@ -1,0 +1,213 @@
+diff --git a/docs/adr/ADR-002-one-cancellation-cut-off.md b/docs/adr/ADR-002-one-cancellation-cut-off.md
+index 436a1b4..4b46659 100644
+--- a/docs/adr/ADR-002-one-cancellation-cut-off.md
++++ b/docs/adr/ADR-002-one-cancellation-cut-off.md
+@@ -1,6 +1,6 @@
+ # ADR-002: Use one cancellation cut-off
+ 
+-- Status: Accepted
++- Status: Superseded by ADR-004
+ - Date: 2026-02-24
+ 
+ ## Context
+diff --git a/docs/adr/ADR-004-cut-off-per-operator.md b/docs/adr/ADR-004-cut-off-per-operator.md
+new file mode 100644
+index 0000000..7cd68f3
+--- /dev/null
++++ b/docs/adr/ADR-004-cut-off-per-operator.md
+@@ -0,0 +1,18 @@
++# ADR-004: Give each operator its own cancellation cut-off
++
++- Status: Accepted
++- Date: 2027-01-04
++
++## Context
++
++Cancelling is free until 24 hours before departure since 1 September (RIDE-38). NorthStar Coaches
++keeps 48 hours until its contract is renewed (Cancellation policy review).
++
++## Decision
++
++The cut-off belongs to the operator. Refunds and payouts ask the same function, `is_free`.
++Cancellations made before 1 September keep the old 48 hours, so past payouts do not change.
++
++## Consequences
++
++When NorthStar renews its contract, we change one number. This replaces ADR-002.
+diff --git a/rideline/cancellation.py b/rideline/cancellation.py
+index 89edf55..578dc3f 100644
+--- a/rideline/cancellation.py
++++ b/rideline/cancellation.py
+@@ -1,21 +1,36 @@
+ """Cancelling a booking, and how much the passenger gets back."""
+ 
+-from datetime import timedelta
++from datetime import datetime, timedelta, timezone
+ 
+ from rideline import store
++from rideline.operators import OPERATORS
+ 
+-FREE_CANCELLATION_HOURS = 48
++NEW_TERMS_FROM = datetime(2026, 9, 1, tzinfo=timezone.utc)
++OLD_HOURS = 48
+ 
+ 
+ class TooLate(Exception):
+     pass
+ 
+ 
++def free_hours(trip, cancelled_at):
++    """The notice a passenger has to give to get everything back."""
++    if cancelled_at < NEW_TERMS_FROM:
++        return OLD_HOURS
++    return OPERATORS[trip.operator_id].free_cancellation_hours
++
++
++def is_free(trip, cancelled_at):
++    """Whether the passenger gave enough notice. Refunds and payouts both use it."""
++    hours = free_hours(trip, cancelled_at)
++    return trip.departs_at - cancelled_at >= timedelta(hours=hours)
++
++
+ def refund_amount(trip, price, now):
+     """Everything back with enough notice, otherwise half."""
+     if now >= trip.departs_at:
+         raise TooLate
+-    if trip.departs_at - now >= timedelta(hours=FREE_CANCELLATION_HOURS):
++    if is_free(trip, now):
+         return price
+     return price // 2
+ 
+diff --git a/rideline/models.py b/rideline/models.py
+index 0b5dd56..e66d3e9 100644
+--- a/rideline/models.py
++++ b/rideline/models.py
+@@ -8,6 +8,7 @@ from datetime import datetime
+ class Operator:
+     id: str
+     name: str
++    free_cancellation_hours: int = 24
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/rideline/operators.py b/rideline/operators.py
+index 4f06f82..7d021b1 100644
+--- a/rideline/operators.py
++++ b/rideline/operators.py
+@@ -6,7 +6,8 @@ OPERATORS = {
+     operator.id: operator
+     for operator in (
+         Operator("OP-000", "Training Coaches"),
+-        Operator("OP-101", "NorthStar Coaches"),
++        # Until its contract is renewed (Cancellation policy review, 2026-08-12).
++        Operator("OP-101", "NorthStar Coaches", free_cancellation_hours=48),
+         Operator("OP-102", "Coastline Travel"),
+         Operator("OP-103", "Valley Express"),
+     )
+diff --git a/rideline/pages/cancellation.html b/rideline/pages/cancellation.html
+index a7cfd70..dbcfc7b 100644
+--- a/rideline/pages/cancellation.html
++++ b/rideline/pages/cancellation.html
+@@ -1,3 +1,3 @@
+ <h2>Changed your plans?</h2>
+-<p><strong>Free cancellation until 24 hours before departure.</strong>
++<p><strong>Free cancellation until {hours} hours before departure.</strong>
+ After that, you get half of your money back.</p>
+diff --git a/rideline/payouts.py b/rideline/payouts.py
+index e89dfd9..9353284 100644
+--- a/rideline/payouts.py
++++ b/rideline/payouts.py
+@@ -1,8 +1,6 @@
+ """What we owe the bus operator for a booking."""
+ 
+-from datetime import timedelta
+-
+-from rideline.cancellation import FREE_CANCELLATION_HOURS
++from rideline.cancellation import is_free
+ 
+ COMMISSION_PERCENT = 10
+ 
+@@ -12,7 +10,6 @@ def operator_share(trip, booking):
+         return 0
+     if booking.status == "paid":
+         return booking.price - booking.price * COMMISSION_PERCENT // 100
+-    notice = trip.departs_at - booking.cancelled_at
+-    if notice >= timedelta(hours=FREE_CANCELLATION_HOURS):
++    if is_free(trip, booking.cancelled_at):
+         return 0
+     return booking.price // 2
+diff --git a/rideline/web.py b/rideline/web.py
+index c848b2e..e72ab6e 100644
+--- a/rideline/web.py
++++ b/rideline/web.py
+@@ -81,6 +81,7 @@ def bookings_page(db, now):
+ def cancel_page(db, now, item):
+     trip = store.get_trip(db, item.trip_id)
+     policy = (PAGES / "cancellation.html").read_text(encoding="utf-8")
++    policy = policy.replace("{hours}", str(cancellation.free_hours(trip, now)))
+     refund = pounds(cancellation.refund_amount(trip, item.price, now))
+     body = f"""<div class="card trip">{describe(trip, now)}
+ <span class="price">{pounds(item.price)}</span></div>
+diff --git a/tests/test_cancellation.py b/tests/test_cancellation.py
+index 720dd9b..25cdbc7 100644
+--- a/tests/test_cancellation.py
++++ b/tests/test_cancellation.py
+@@ -1,18 +1,28 @@
+ import unittest
++from dataclasses import replace
++from datetime import timedelta
+ 
+ from rideline import cancellation
+ from tests.helpers import NOW, new_db, new_trip
+ 
+ 
+ class CancellationTest(unittest.TestCase):
+-    def refund(self, hours):
+-        return cancellation.refund_amount(new_trip(new_db(), hours), 3000, NOW)
++    def refund(self, hours, operator="OP-102"):
++        return cancellation.refund_amount(new_trip(new_db(), hours, operator), 3000, NOW)
+ 
+-    def test_everything_back_with_48_hours_notice(self):
+-        self.assertEqual(self.refund(hours=48), 3000)
++    def test_everything_back_with_24_hours_notice(self):
++        self.assertEqual(self.refund(hours=24), 3000)
++        self.assertEqual(self.refund(hours=23), 1500)
+ 
+-    def test_half_back_after_that(self):
+-        self.assertEqual(self.refund(hours=47), 1500)
++    def test_northstar_still_needs_48_hours(self):
++        self.assertEqual(self.refund(hours=48, operator="OP-101"), 3000)
++        self.assertEqual(self.refund(hours=47, operator="OP-101"), 1500)
++
++    def test_old_cancellations_keep_the_old_rule(self):
++        august = NOW.replace(month=8)
++        trip = new_trip(new_db(), hours=30, operator="OP-102")
++        trip = replace(trip, departs_at=august + timedelta(hours=30))
++        self.assertEqual(cancellation.refund_amount(trip, 3000, august), 1500)
+ 
+     def test_nothing_to_cancel_once_the_bus_has_left(self):
+         with self.assertRaises(cancellation.TooLate):
+diff --git a/tests/test_payouts.py b/tests/test_payouts.py
+index 2a302db..3f91aac 100644
+--- a/tests/test_payouts.py
++++ b/tests/test_payouts.py
+@@ -5,9 +5,9 @@ from tests.helpers import NOW, new_db, new_trip
+ 
+ 
+ class PayoutsTest(unittest.TestCase):
+-    def share(self, hours, cancel):
++    def share(self, hours, cancel, operator="OP-101"):
+         db = new_db()
+-        trip = new_trip(db, hours)
++        trip = new_trip(db, hours, operator)
+         booking_id = booking.hold_seat(db, trip, "Maya", "07700 900123", NOW)
+         booking.confirm(db, booking_id, NOW)
+         if cancel:
+@@ -20,3 +20,7 @@ class PayoutsTest(unittest.TestCase):
+     def test_operator_gets_half_of_a_late_cancellation(self):
+         self.assertEqual(self.share(hours=100, cancel=True), 0)
+         self.assertEqual(self.share(hours=10, cancel=True), 1500)
++
++    def test_the_cut_off_depends_on_the_operator(self):
++        self.assertEqual(self.share(hours=30, cancel=True, operator="OP-101"), 1500)
++        self.assertEqual(self.share(hours=30, cancel=True, operator="OP-102"), 0)

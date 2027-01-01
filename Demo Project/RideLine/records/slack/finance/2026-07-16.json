@@ -1,0 +1,16 @@
+[
+  {
+    "type": "message",
+    "user": "U06",
+    "text": "RIDE-30 works, thank you. Please keep the nightly file running though. The auditors only accept files, and they need it until the year closes in March.",
+    "thread_ts": "1784194200.000100",
+    "ts": "1784194200.000100"
+  },
+  {
+    "type": "message",
+    "user": "U04",
+    "text": "No problem, I'll leave it.",
+    "thread_ts": "1784194200.000100",
+    "ts": "1784195040.000100"
+  }
+]

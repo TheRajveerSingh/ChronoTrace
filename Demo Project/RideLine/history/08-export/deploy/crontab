@@ -1,0 +1,2 @@
+# minute hour day month weekday  command
+30 2 * * *  cd /srv/rideline && python -m rideline.export /srv/finance/bookings.csv

@@ -1,0 +1,36 @@
+:root { --ink: #14213d; --muted: #5c677d; --line: #dfe3ea; --brand: #0b6e4f; --soft: #e9f5f0;
+  --warn: #9a3412; --warn-soft: #fff1e8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f7f9; color: var(--ink);
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+header { background: var(--brand); color: #fff; }
+header div { max-width: 860px; margin: auto; padding: 16px 20px; display: flex;
+  flex-wrap: wrap; gap: 8px 28px; align-items: baseline; }
+header a { color: #fff; text-decoration: none; }
+header a:hover { text-decoration: underline; }
+header .brand { font-size: 22px; font-weight: 700; margin-right: auto; }
+main { max-width: 860px; margin: auto; padding: 28px 20px 60px; }
+h1 { font-size: 28px; margin: 0 0 18px; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+p { margin: 0; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 20px; margin-bottom: 14px; }
+.trip { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.trip .where { flex: 1 1 280px; }
+.trip strong { font-size: 18px; }
+.muted { color: var(--muted); font-size: 14px; }
+.price { font-size: 20px; font-weight: 600; }
+.policy { background: var(--soft); border-color: #b9dfd0; }
+.refund { background: var(--warn-soft); border-color: #f5c9ac; }
+.refund .price { color: var(--warn); }
+.button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 9px 18px;
+  background: var(--brand); color: #fff; cursor: pointer; text-decoration: none; }
+.button.plain { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #f4a261; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+input { font: inherit; padding: 8px 12px; border: 1px solid #9aa4b5; border-radius: 8px;
+  max-width: 190px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+th { font-size: 14px; color: var(--muted); }
+td.money, th.money { text-align: right; }

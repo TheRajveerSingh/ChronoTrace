@@ -1,0 +1,23 @@
+[
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "We have two people with a ticket for the same seat at Leeds station right now.",
+    "thread_ts": "1778486700.000100",
+    "ts": "1778486700.000100"
+  },
+  {
+    "type": "message",
+    "user": "U02",
+    "text": "Put one on the next bus and refund them. We'll find out why.",
+    "thread_ts": "1778486700.000100",
+    "ts": "1778487120.000100"
+  },
+  {
+    "type": "message",
+    "user": "U05",
+    "text": "Done. It's RIDE-21.",
+    "thread_ts": "1778486700.000100",
+    "ts": "1778487660.000100"
+  }
+]
