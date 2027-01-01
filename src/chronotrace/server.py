@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from datetime import date, datetime, time
 from typing import Annotated
 
+import duckdb
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
@@ -81,6 +82,8 @@ def _explain_errors() -> Iterator[None]:
         yield
     except ChronoTraceError as exc:
         raise ToolError(str(exc)) from exc
+    except duckdb.ProgrammingError as exc:  # empty, or from an older version
+        raise ToolError("Nothing is loaded yet. Run `uv run chronotrace load`.") from exc
 
 
 def _short(item_id: str) -> str:
@@ -314,7 +317,8 @@ def save_meeting_notes(
     """Save the decisions and actions in a meeting, after reading all of it with read_meeting.
 
     Only what was settled: the group agreed, or someone with the say so confirmed it and nobody
-    reversed it later. Leave out ideas, questions, and proposals that were turned down or left open.
+    reversed it later. A clear "no" to a proposal is a decision too: save it with its reason, so
+    that nobody has to ask again. Leave out ideas, questions and anything left open.
     An action needs someone who took it on. Skip lines already marked "Decision:" or "Action:".
     Each quote is checked against the transcript. Saving again replaces the earlier notes. Changes
     only ChronoTrace's own data on this computer. Then tell the user what you saved, and what you

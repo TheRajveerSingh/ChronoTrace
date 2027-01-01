@@ -1,11 +1,13 @@
 """Command line interface."""
 
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
+import duckdb
 import typer
 from rich.console import Console
 from rich.markup import escape
@@ -33,6 +35,14 @@ app = typer.Typer(
 console = Console(emoji=False, highlight=False)
 
 
+@app.callback()
+def main() -> None:
+    # When saved to a file on Windows, output may not allow emoji. Show "?" instead of failing.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
+
 @contextmanager
 def _working(message: str) -> Iterator[None]:
     """Show a spinner, and turn known errors into a short message."""
@@ -41,6 +51,9 @@ def _working(message: str) -> Iterator[None]:
             yield
     except ChronoTraceError as exc:
         console.print(f"[red]FAIL[/] {escape(str(exc))}", soft_wrap=True)
+        raise typer.Exit(1) from exc
+    except duckdb.ProgrammingError as exc:  # empty, or from an older version
+        console.print("[red]FAIL[/] Nothing is loaded yet. Run `uv run chronotrace load`.")
         raise typer.Exit(1) from exc
 
 

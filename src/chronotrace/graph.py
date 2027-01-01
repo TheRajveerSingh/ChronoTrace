@@ -142,6 +142,8 @@ def open_graph(settings: Settings) -> Iterator[Driver]:
             auth=(settings.neo4j_user, settings.neo4j_password),
             connection_timeout=5,
             max_transaction_retry_time=5,
+            # Neo4j warns about every kind of link that this project happens not to have.
+            notifications_min_severity="OFF",
         ) as driver:
             driver.verify_connectivity()
             yield driver

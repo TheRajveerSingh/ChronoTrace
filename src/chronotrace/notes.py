@@ -146,10 +146,10 @@ def _apply(con, meeting_id: str, transcript: str, points: list[Point]) -> list[d
 def save(db_path: Path, meeting: str, points: list[Point]) -> tuple[str, str, list[dict]]:
     """Save what was found in a meeting, replacing earlier notes. Returns its ID, title, links."""
     if not db_path.exists():
-        raise ChronoTraceError("Nothing is loaded yet. Run `chronotrace load` first.")
+        raise ChronoTraceError("Nothing is loaded yet. Run `uv run chronotrace load` first.")
     try:
         con = duckdb.connect(str(db_path))
-    except duckdb.IOException as exc:
+    except (duckdb.IOException, duckdb.ConnectionException) as exc:
         raise ChronoTraceError("The data is in use. Wait a few seconds and try again.") from exc
     with con:
         meeting_id, title, transcript = find_meeting(con, meeting)

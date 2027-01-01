@@ -225,13 +225,15 @@ def _load_commits(con, repo: Path, people: People, since: datetime | None) -> No
     window = [f"--since={since.isoformat()}"] if since else []
     log = run_git(
         repo, "log", *window, "--find-renames", "--name-status",
-        "--format=%x1e%H%x1f%aE%x1f%aN%x1f%cI%x1f%B%x1f",
+        # A NUL is the one character that no name or message can contain.
+        "--format=%x00%H%x00%aE%x00%aN%x00%cI%x00%B%x00",
     )  # fmt: skip
     commits, files = [], []
-    for record in log.split("\x1e")[1:]:
-        commit_hash, email, name, date, message, changes = record.split("\x1f")
+    fields = log.split("\0")[1:]
+    for record in zip(*[iter(fields)] * 6, strict=True):
+        commit_hash, email, name, date, message, changes = record
         commit_id = f"commit:{commit_hash}"
-        author = people.add(email, name)
+        author = people.add(email or f"git:{name}", name)
         commits.append((commit_id, commit_hash, author, message.strip(), _utc(date)))
         for line in changes.strip().splitlines():
             change, *paths = line.split("\t")
@@ -241,6 +243,22 @@ def _load_commits(con, repo: Path, people: People, since: datetime | None) -> No
                 files.append((commit_id, old_path, "D", None))
     _insert(con, "commits", commits)
     _insert(con, "commit_files", files)
+
+
+def _text(file: Path) -> str:
+    """Read a text file, however the editor saved it."""
+    content = file.read_bytes()
+    try:
+        return content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return content.decode("cp1252", errors="replace")
+
+
+def _date(text: str, file: Path) -> datetime:
+    try:
+        return _utc(text)
+    except ValueError as exc:
+        raise ChronoTraceError(f"{file} has the date '{text}'. Write it like 2024-06-05.") from exc
 
 
 def _field(name: str, text: str, file: Path) -> str:
@@ -259,7 +277,7 @@ def _load_adrs(con, repo: Path) -> None:
         if not heading:
             raise ChronoTraceError(f"{file} must start with '# ADR-<number>: <title>'.")
         key, title = heading.groups()
-        status, date = _field("Status", text, file), _utc(_field("Date", text, file))
+        status, date = _field("Status", text, file), _date(_field("Date", text, file), file)
         rows.append((f"adr:{key}", key, title.strip(), status, date, path, text))
     _insert(con, "adrs", rows)
 
@@ -273,7 +291,7 @@ def _load_meetings(con, folders: list[Path]) -> None:
             raise ChronoTraceError(f"No .md files in {folder}.")
         files |= found
     for file in files.values():
-        text = file.read_text(encoding="utf-8")
+        text = _text(file)
         meeting_id = f"meeting:{file.stem}"
         title = text.splitlines()[0].removeprefix("# ") if text else file.stem
         attendees = [name.strip() for name in _field("Attendees", text, file).split(",")]
@@ -287,7 +305,10 @@ def _load_meetings(con, folders: list[Path]) -> None:
             if marked:
                 kind = marked[1].lower()
                 points.append((meeting_id, number, spoken[2], kind, marked[2], None, None))
-        held_at = _utc(f"{day}T{start or '00:00'}")
+        if not start:
+            raise ChronoTraceError(f"{file} has no lines like '[14:06] Marcus Lee: Sounds good.'")
+        _date(day, file)
+        held_at = _date(f"{day}T{start}", file)
         meetings.append((meeting_id, title, held_at, attendees, text))
     _insert(con, "meetings", meetings)
     _insert(con, "meeting_points", points)
@@ -295,10 +316,10 @@ def _load_meetings(con, folders: list[Path]) -> None:
 
 def connect(db_path: Path, read_only: bool = False) -> duckdb.DuckDBPyConnection:
     if read_only and not db_path.exists():
-        raise ChronoTraceError("Nothing is loaded yet. Run `chronotrace load` first.")
+        raise ChronoTraceError("Nothing is loaded yet. Run `uv run chronotrace load` first.")
     try:
         return duckdb.connect(str(db_path), read_only=read_only)
-    except duckdb.IOException as exc:
+    except (duckdb.IOException, duckdb.ConnectionException) as exc:
         raise ChronoTraceError(
             f"Cannot open {db_path}. Close any other program using it and retry."
         ) from exc
@@ -319,7 +340,9 @@ def load(
     Messages in `slack`, and files in the `meetings` folder, are added to those in data_dir.
     """
     if not repo.exists():
-        raise ChronoTraceError(f"No Git repository at {repo}. Run `chronotrace sample` first.")
+        raise ChronoTraceError(
+            f"No Git repository at {repo}. Run `uv run chronotrace sample` first."
+        )
     if issues is None:
         issues = _json(data_dir / "jira" / "issues.json")["issues"] if data_dir else []
     people, duplicates = People(), 0
@@ -392,4 +415,6 @@ def find(
                 {"text": text, "since": since, "until": until},
             ).fetchall()
         except duckdb.CatalogException as exc:
-            raise ChronoTraceError("Nothing is loaded yet. Run `chronotrace load` first.") from exc
+            raise ChronoTraceError(
+                "Nothing is loaded yet. Run `uv run chronotrace load` first."
+            ) from exc

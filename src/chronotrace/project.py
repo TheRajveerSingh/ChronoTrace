@@ -25,6 +25,12 @@ def get_repo(repo: str) -> Path:
         return path
     if not repo.startswith("https://"):
         raise ChronoTraceError("Use an https:// address for the repository.")
+    if "@" in repo.removeprefix("https://").split("/")[0]:
+        # It would end up in a folder name and in error messages.
+        raise ChronoTraceError(
+            "Leave the username and password out of the address. For a private repository, "
+            "clone it yourself and give the folder."
+        )
 
     name = re.sub(r"[^\w.-]+", "_", repo.removeprefix("https://").removesuffix(".git"))
     target = REPOS / f"{name}.git"
@@ -34,7 +40,15 @@ def get_repo(repo: str) -> Path:
         # Clone under a temporary name, so an interrupted clone is not mistaken for a good one.
         REPOS.mkdir(parents=True, exist_ok=True)
         partial = REPOS / f"{name}.partial-{datetime.now():%Y%m%d%H%M%S}"
-        run_git(REPOS, "clone", "--quiet", "--bare", "--single-branch", "--", repo, str(partial))
+        try:
+            run_git(
+                REPOS, "clone", "--quiet", "--bare", "--single-branch", "--", repo, str(partial)
+            )
+        except ChronoTraceError as exc:
+            raise ChronoTraceError(
+                f"Cannot download {repo}. Check the address. If it is private, clone it yourself "
+                f"and give the folder. ({str(exc).splitlines()[-1]})"
+            ) from exc
         run_git(partial, "fetch", "--quiet", "origin", "+HEAD:refs/heads/chronotrace")
         partial.rename(target)
     run_git(target, "symbolic-ref", "HEAD", "refs/heads/chronotrace")

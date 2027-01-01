@@ -1,9 +1,38 @@
 Stop guessing and ChronoTrace it. Because every bug has a history.
 Context isn't just necessary; it is the lens through which code becomes meaningful.
 
+Code shows what a program does, but not why. The reasons are in Slack threads, Jira tickets, meetings and decision records, and they get lost. ChronoTrace links them to the code, so you or your AI assistant can ask things like:
+
+- Why is tax a flat 20%? Is that still what we want?
+- Can I delete this file?
+- What did we decide about logins, and who decided it?
+
+![The timeline of a file, from the first discussion to an open ticket](docs/timeline.png)
+
+Every link says why it was made, and guesses are always marked as "possible link". If no reason was recorded, ChronoTrace says so.
+
+## How it works
+
+```mermaid
+flowchart LR
+    S[Slack] --> L[Load and link]
+    J[Jira] --> L
+    M[Meetings] --> L
+    G[Git and ADRs] --> L
+    L --> D[(DuckDB: full text)]
+    D --> N[(Neo4j: links)]
+    D --> Q[Trace]
+    N --> Q
+    Q --> A[AI assistant, over MCP]
+    Q --> B[Timeline page]
+    Q --> C[Command line]
+```
+
+Everything runs on your computer. ChronoTrace only reads from Slack, Jira and Git. An AI assistant that you connect does see the answers it asks for.
+
 ## Status
 
-Early development. You can load the sample data, search it, trace code to the decisions behind it on the command line or in the browser, and ask questions through an MCP server. It works with the sample shop, or with a real Git repository and a public Jira site.
+Early development. It works with the included sample shop, or with a real Git repository, a public Jira site, a Slack workspace and meeting transcripts.
 
 ## Does it help?
 
@@ -32,6 +61,20 @@ You need [uv](https://docs.astral.sh/uv/), Git and Docker Desktop.
 | `/` | Search |
 | Up, Down | Move through the timeline |
 | Esc | Close the search |
+
+## A five-minute demo
+
+Use the sample shop, a fictional company, with its informal meeting added:
+
+```
+uv run chronotrace load --meetings sample_data/informal_meetings
+uv run chronotrace ui shop/tax.py
+```
+
+1. **An outdated decision.** ADR-001 says to charge a flat 20% tax, and is still marked Accepted. Click it: the pricing review discussed it again five months later and chose tax by country. The code never changed, because PROJ-140 was not started.
+2. **No recorded reason.** Press `/` and open `shop/payments.py`. Nobody wrote down why its retries changed, and the page says so.
+3. **A decision nobody marked.** In your MCP client, ask: "Read the release check-in meeting and save its decisions." In that meeting, someone agrees to delete the loyalty code, then takes it back.
+4. **The question that matters.** Ask: "Can I delete shop/loyalty.py?" The ticket is closed and the trial failed, so the code looks dead. But another file still uses it, and the meeting decided to keep it.
 
 ## Load a real project
 
@@ -116,6 +159,7 @@ Run the tests with `uv run pytest`. The graph tests start a temporary Neo4j of t
 |---|---|
 | `src/chronotrace` | The application |
 | `sample_data` | A fictional shop's Slack, Jira, meetings and Git history |
+| `sample_data/informal_meetings` | One more meeting, for the demo |
 | `eval/questions.toml` | Questions about the shop, with the answers and sources we expect |
 | `eval/results.md` | How well an assistant answers them, with and without ChronoTrace |
 | `Initial Documentations` | Brainstorming and planning documents |

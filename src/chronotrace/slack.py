@@ -143,11 +143,12 @@ class Slack:
         for channel in joined:
             progress(f"Fetching Slack channel #{channel['name']}...")
             messages[channel["name"]] = [
-                message | {"text": plain_text(message.get("text", ""), names)}
+                message | {"text": plain_text(message.get("text") or "", names)}
                 for message in self._messages(channel["id"], oldest)
             ]
         return SlackData(users, messages, len(channels) - len(joined))
 
 
 def display_name(user: dict) -> str:
-    return user["profile"].get("real_name") or user.get("name") or user["id"]
+    name = user.get("profile", {}).get("real_name") or user.get("name") or ""
+    return name.strip() or user["id"]

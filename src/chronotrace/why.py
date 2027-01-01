@@ -23,14 +23,13 @@ SELECT s.id, s.source, s.title, s.author, s.happened_at,
            )
            WHEN 'jira' THEN j.description
            WHEN 'meeting' THEN (
-               SELECT string_agg(
+               SELECT concat_ws(chr(10), string_agg(
                    upper(kind[1]) || kind[2:] || ': ' || text
                    || coalesce(' (' || speaker || ': "' || quote || '")', ''),
                    chr(10) ORDER BY line
-               ) FILTER (here)
-               || CASE count(*) FILTER (NOT here)
-                   WHEN 0 THEN '' ELSE chr(10) || '(Other topics were decided too.)'
-               END
+               ) FILTER (here),
+               CASE WHEN count(*) FILTER (NOT here) > 0
+                   THEN '(Other topics were decided too.)' END)
                FROM (
                    -- One meeting covers many topics: keep to the points about this story.
                    SELECT *, coalesce(len(about), 0) = 0 OR list_has_any(about, $story) AS here
@@ -89,6 +88,8 @@ def most_relevant(events: list[Event], limit: int) -> list[Event]:
 def why(driver: Driver, db_path: Path, name: str) -> Story:
     proper_name, start_ids, similar = find_subject(driver, name)
     if not proper_name:
+        with connect(db_path, read_only=True) as con:
+            con.execute("SELECT 1 FROM project")  # fails if nothing is loaded yet
         hint = f" Did you mean: {', '.join(similar)}?" if similar else ""
         raise ChronoTraceError(f"Nothing called {name} in the graph.{hint}")
 

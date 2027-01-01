@@ -413,7 +413,8 @@ def _assigned(body: list[ast.stmt]) -> dict[str, None]:
 
 def _runs_directly(file: SourceFile) -> bool:
     checks = (n.test for n in file.tree.body if isinstance(n, ast.If))
-    return file.path.endswith("__main__.py") or any("__name__" in ast.dump(c) for c in checks)
+    names = (n.id for check in checks for n in ast.walk(check) if isinstance(n, ast.Name))
+    return file.path.endswith("__main__.py") or "__name__" in names
 
 
 def analyse(repo: Path) -> dict[str, list[tuple]]:
@@ -430,8 +431,13 @@ def analyse(repo: Path) -> dict[str, list[tuple]]:
     ]
     methods = {name.rpartition(".")[2] for _, name, kind, *_ in symbols if kind == "method"}
     uses: list[tuple] = []
+    too_deep: set[str] = set()
     for file in code.files.values():
         visitor = _Uses(code, file, methods)
-        visitor.visit(file.tree)
+        try:
+            visitor.visit(file.tree)
+        except RecursionError:  # an enormous expression, usually generated code
+            too_deep.add(file.path)
         uses += dict.fromkeys(visitor.rows)
+    files = [(*row[:4], row[4] and row[0] not in too_deep) for row in files]
     return {"code_files": files, "code_symbols": symbols, "code_uses": uses}

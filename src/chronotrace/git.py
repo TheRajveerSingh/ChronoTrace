@@ -10,12 +10,23 @@ from chronotrace.errors import ChronoTraceError
 def _clean_env() -> dict[str, str]:
     # Ignore the user's own Git settings (signing, line endings, output format).
     clean = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    return clean | {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    # Fail instead of waiting for a password that nobody can see being asked for.
+    return clean | {
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_ASKPASS": "",
+        "SSH_ASKPASS": "",
+    }
 
 
 def run_git(
     repo: Path, *args: str, env: dict[str, str] | None = None, allow_exit_1: bool = False
 ) -> str:
+    if not Path(repo).is_dir():
+        raise ChronoTraceError(
+            f"The repository {repo} is gone. Run `uv run chronotrace load` again."
+        )
     options = ["core.autocrlf=false", "core.fileMode=false", "core.quotePath=false"]
     command = ["git", *(part for option in options for part in ("-c", option)), *args]
     try:
@@ -34,7 +45,6 @@ def run_git(
         if allow_exit_1 and exc.returncode == 1:  # how `git grep` says it found nothing
             return ""
         raise ChronoTraceError(f"git {args[0]} failed: {exc.stderr.strip()}") from exc
-    # Not strip(): Python counts Git's \x1e and \x1f separators as whitespace.
     return result.stdout.strip("\r\n")
 
 

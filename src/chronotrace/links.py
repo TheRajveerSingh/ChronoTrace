@@ -44,7 +44,12 @@ def _explicit_ids(items: list[tuple]) -> list[tuple]:
 
 
 def _meeting_titles(items: list[tuple]) -> list[tuple]:
-    meetings = [(i, title, when) for i, title, _, when in items if i.startswith("meeting:")]
+    # A one-word title, such as "Standup", is too common a word to mean that meeting.
+    meetings = [
+        (i, title, when)
+        for i, title, _, when in items
+        if i.startswith("meeting:") and len(title.split()) > 1
+    ]
     rows = []
     for item_id, _, content, when in items:
         latest = {}

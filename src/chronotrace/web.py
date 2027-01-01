@@ -1,6 +1,7 @@
 """The timeline page: a small read-only web server for this computer only."""
 
 import json
+import sys
 from collections.abc import Callable
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -256,6 +257,11 @@ def make_server(driver: Driver, db_path: Path, port: int) -> ThreadingHTTPServer
         # On Windows, reuse would let two programs share the port.
         allow_reuse_address = False
         daemon_threads = True
+
+        def handle_error(self, request, client_address) -> None:
+            # The browser drops a search that is out of date. That is not worth reporting.
+            if not isinstance(sys.exception(), ConnectionError):
+                super().handle_error(request, client_address)
 
     try:
         return Server((HOST, port), Handler)
