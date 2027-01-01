@@ -44,6 +44,43 @@ uv run chronotrace load --repo https://github.com/apache/kafka.git --since 2026-
 The first run downloads the whole Git history, which can take 20 minutes. Later runs only fetch what is new.
 `--repo` also accepts a local folder, and `--jira` and `--project` can be left out.
 
+## Add your Slack messages
+
+1. At [api.slack.com/apps](https://api.slack.com/apps), create an app from a manifest, using the one below.
+2. Install it to your workspace, and copy its Bot User OAuth Token into `.env` as `SLACK_BOT_TOKEN`.
+3. In each channel you want to load, send `/invite @ChronoTrace`.
+4. Add `--slack` to any `load` command, such as `uv run chronotrace load --slack`.
+
+```yaml
+display_information:
+  name: ChronoTrace
+features:
+  bot_user:
+    display_name: ChronoTrace
+oauth_config:
+  scopes:
+    bot: [channels:read, channels:history, users:read, users:read.email]
+```
+
+The app can only read, and only public channels it was invited to. Messages are stored on your computer. Run `load` again to fetch new ones. With `--since`, threads that started before that day are left out. Slack's free plan only gives access to the last 90 days.
+
+## Add your meetings
+
+Put transcripts in a folder, one `.md` file each, and add `--meetings <folder>` to any `load` command. The format is:
+
+```
+# Pricing review
+
+Date: 2024-06-05
+Attendees: Priya Nair, Marcus Lee
+
+[14:06] Marcus Lee: Decision: charge tax by the customer's country.
+```
+
+Lines that start with `Decision:` or `Action:` are picked up by themselves. For everything people say less formally, ask your MCP client to "read the release check-in meeting and save its decisions". Every saved point must quote the transcript exactly, or it is refused. Which ticket it belongs to is a judgement, so that is shown as a possible link. Notes are kept when you load again.
+
+To try it: `uv run chronotrace load --meetings sample_data/informal_meetings`
+
 ## Use it from an MCP client
 
 Add this server to your client's MCP settings, with the full path to this folder:
@@ -65,6 +102,8 @@ Add this server to your client's MCP settings, with the full path to this folder
 | `get_decision_history` | Only the ADRs, meeting decisions and tickets |
 | `search_context` | A word, phrase or person, with optional dates |
 | `get_blast_radius` | What uses a Python file, function or class |
+| `read_meeting` | A meeting's transcript, or a list of meetings |
+| `save_meeting_notes` | Saving the decisions found in a meeting |
 | `get_jira_live` | Tickets as they are in Jira right now, by key or JQL |
 
 ## Tests

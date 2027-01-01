@@ -7,6 +7,8 @@ from neo4j import GraphDatabase
 from neo4j.exceptions import AuthError, DriverError, Neo4jError
 
 from chronotrace.config import Settings
+from chronotrace.errors import ChronoTraceError
+from chronotrace.slack import Slack
 
 
 @dataclass(frozen=True)
@@ -69,5 +71,14 @@ def check_neo4j(settings: Settings) -> CheckResult:
     return CheckResult("Neo4j", True, f"{records[0]['version']} at {settings.neo4j_uri}")
 
 
+def check_slack(settings: Settings) -> CheckResult:
+    try:
+        with Slack(settings.slack_token) as slack:
+            return CheckResult("Slack", True, f"connected to {slack.team()}")
+    except ChronoTraceError as exc:
+        return CheckResult("Slack", False, str(exc), "Check SLACK_BOT_TOKEN in .env.")
+
+
 def run_checks(settings: Settings) -> list[CheckResult]:
-    return [check_duckdb(settings), check_neo4j(settings)]
+    checks = [check_duckdb(settings), check_neo4j(settings)]
+    return [*checks, check_slack(settings)] if settings.slack_token else checks

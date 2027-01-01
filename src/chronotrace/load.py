@@ -19,6 +19,8 @@ from chronotrace.errors import ChronoTraceError
 from chronotrace.git import run_git
 from chronotrace.links import find_links
 from chronotrace.noise import noise_reason
+from chronotrace.notes import SPOKEN, restore
+from chronotrace.slack import SlackData, display_name
 
 SCHEMA = """
 CREATE OR REPLACE TABLE people (id TEXT PRIMARY KEY, name TEXT, role TEXT);
@@ -48,7 +50,9 @@ CREATE OR REPLACE TABLE meetings (
     id TEXT PRIMARY KEY, title TEXT, held_at TIMESTAMP, attendees TEXT[], transcript TEXT
 );
 CREATE OR REPLACE TABLE meeting_points (
-    meeting_id TEXT, line INTEGER, speaker TEXT, kind TEXT, text TEXT
+    meeting_id TEXT, line INTEGER, speaker TEXT, kind TEXT, text TEXT,
+    quote TEXT,  -- set when the point was noted by a reader, not marked in the transcript
+    about TEXT[]  -- the tickets and ADRs the reader linked it to
 );
 CREATE OR REPLACE TABLE refs (
     source_id TEXT, target_id TEXT, method TEXT, confidence DOUBLE, evidence TEXT,
@@ -74,7 +78,13 @@ CREATE OR REPLACE VIEW all_sources AS
     UNION ALL
     SELECT id, 'adr', key || ': ' || title, body, NULL, decided_at, false FROM adrs
     UNION ALL
-    SELECT id, 'meeting', title, transcript, NULL, held_at, false FROM meetings;
+    SELECT id, 'meeting', title,
+           transcript || coalesce((
+               SELECT chr(10) || string_agg(text, chr(10) ORDER BY line)
+               FROM meeting_points WHERE meeting_id = meetings.id AND quote IS NOT NULL
+           ), ''),
+           NULL, held_at, false
+    FROM meetings;
 """
 
 
@@ -85,6 +95,7 @@ class LoadReport:
     duplicates: int
     missing: list[tuple[str, str]]
     python_files: int = 0
+    changed_meetings: int = 0
 
 
 def _utc(text: str | None) -> datetime | None:
@@ -164,24 +175,36 @@ def _load_jira(con, issues: list[dict], people: People) -> None:
     _insert(con, "refs", sorted(known))
 
 
-def _load_slack(con, folder: Path, people: People) -> int:
-    """Load messages and people; return how many duplicates were skipped."""
-    users = {user["id"]: user["profile"] for user in _json(folder / "users.json")}
-    for user in users.values():
-        people.add(user["email"], user["real_name"], user["title"])
-    first_names = {u["real_name"].split()[0].lower() for u in users.values()}
+def _read_slack(folder: Path) -> SlackData:
+    """Read a Slack export."""
+    channels: dict[str, list[dict]] = {}
+    for file in sorted(folder.glob("*/*.json")):
+        channels.setdefault(file.parent.name, []).extend(_json(file))
+    return SlackData(_json(folder / "users.json"), channels)
+
+
+def _load_slack(con, sources: list[SlackData], people: People) -> int:
+    """Load messages and the people who wrote them; return how many duplicates were skipped."""
+    written = [(name, m) for data in sources for name, ms in data.channels.items() for m in ms]
+    writers = {message.get("user") for _, message in written}
+    authors, first_names = {}, set()
+    for user in (user for data in sources for user in data.users):
+        name, profile = display_name(user), user["profile"]
+        first_names.add(name.split()[0].lower())
+        if user["id"] in writers:
+            # Slack hides the email address of some people.
+            person_id = profile.get("email") or f"slack:{user['id']}"
+            authors[user["id"]] = people.add(person_id, name, profile.get("title") or None)
 
     messages, duplicates = {}, 0
-    for file in sorted(folder.glob("*/*.json")):
-        channel = file.parent.name
-        for message in _json(file):
-            message_id = f"slack:{channel}/{message['ts']}"
-            if message_id in messages:
-                duplicates += 1
-                continue
-            reason = noise_reason(message["text"], "bot_id" in message, first_names)
-            thread = f"slack:{channel}/{message.get('thread_ts', message['ts'])}"
-            messages[message_id] = (channel, message, thread, reason)
+    for channel, message in written:
+        message_id = f"slack:{channel}/{message['ts']}"
+        if message_id in messages:
+            duplicates += 1
+            continue
+        reason = noise_reason(message["text"], "bot_id" in message, first_names)
+        thread = f"slack:{channel}/{message.get('thread_ts', message['ts'])}"
+        messages[message_id] = (channel, message, thread, reason)
 
     # "ok" can matter as a reply, so a thread is noise only if all of it is.
     useful_threads = {thread for _, _, thread, reason in messages.values() if not reason}
@@ -189,7 +212,7 @@ def _load_slack(con, folder: Path, people: People) -> int:
     for message_id, (channel, message, thread, reason) in messages.items():
         if thread in useful_threads:
             reason = None
-        author = users.get(message.get("user"), {}).get("email")
+        author = authors.get(message.get("user"))
         sent_at = datetime.fromtimestamp(float(message["ts"]), UTC).replace(tzinfo=None)
         rows.append(
             (message_id, channel, author, message["text"], sent_at, thread, bool(reason), reason)
@@ -241,23 +264,29 @@ def _load_adrs(con, repo: Path) -> None:
     _insert(con, "adrs", rows)
 
 
-def _load_meetings(con, folder: Path) -> None:
+def _load_meetings(con, folders: list[Path]) -> None:
     meetings, points = [], []
-    for file in sorted(folder.glob("*.md")):
+    files = {}
+    for folder in folders:
+        found = {file.stem: file for file in sorted(folder.glob("*.md"))}
+        if not found:
+            raise ChronoTraceError(f"No .md files in {folder}.")
+        files |= found
+    for file in files.values():
         text = file.read_text(encoding="utf-8")
         meeting_id = f"meeting:{file.stem}"
         title = text.splitlines()[0].removeprefix("# ") if text else file.stem
         attendees = [name.strip() for name in _field("Attendees", text, file).split(",")]
         day, start = _field("Date", text, file), None
         for number, line in enumerate(text.splitlines(), 1):
-            spoken = re.match(r"\[(\d\d:\d\d)\] ([^:]+): (.+)", line)
+            spoken = SPOKEN.match(line)
             if not spoken:
                 continue
             start = start or spoken[1]
             marked = re.match(r"(Decision|Action): (.+)", spoken[3])
             if marked:
                 kind = marked[1].lower()
-                points.append((meeting_id, number, spoken[2], kind, marked[2]))
+                points.append((meeting_id, number, spoken[2], kind, marked[2], None, None))
         held_at = _utc(f"{day}T{start or '00:00'}")
         meetings.append((meeting_id, title, held_at, attendees, text))
     _insert(con, "meetings", meetings)
@@ -282,8 +311,13 @@ def load(
     issues: list[dict] | None = None,
     since: datetime | None = None,
     jira_url: str | None = None,
+    slack: SlackData | None = None,
+    meetings: Path | None = None,
 ) -> LoadReport:
-    """Load a repository, plus Slack, meetings and (unless given) tickets from data_dir."""
+    """Load a repository, plus Slack, meetings and (unless given) tickets from data_dir.
+
+    Messages in `slack`, and files in the `meetings` folder, are added to those in data_dir.
+    """
     if not repo.exists():
         raise ChronoTraceError(f"No Git repository at {repo}. Run `chronotrace sample` first.")
     if issues is None:
@@ -301,14 +335,17 @@ def load(
             con.execute(CODE_SCHEMA)
             for table, rows in analyse(repo).items():
                 _insert(con, table, rows)
-            if data_dir:
-                duplicates = _load_slack(con, data_dir / "slack", people)
-                _load_meetings(con, data_dir / "meetings")
+            sources = [_read_slack(data_dir / "slack")] if data_dir else []
+            sources += [slack] if slack else []
+            duplicates = _load_slack(con, sources, people)
+            folders = [data_dir / "meetings"] if data_dir else []
+            _load_meetings(con, folders + ([meetings] if meetings else []))
             _load_commits(con, repo, people, since)
             _load_jira(con, issues, people)
             _load_adrs(con, repo)
             _insert(con, "people", list(people.rows.values()))
             find_links(con)
+            changed_meetings = restore(con)
         except Exception:
             con.rollback()
             raise
@@ -321,7 +358,7 @@ def load(
             "SELECT source_id, target_id FROM refs WHERE NOT target_exists ORDER BY ALL"
         ).fetchall()
         python_files = con.execute("SELECT count(*) FROM code_files").fetchone()[0]
-    return LoadReport(dict(counts), noise, duplicates, missing, python_files)
+    return LoadReport(dict(counts), noise, duplicates, missing, python_files, changed_meetings)
 
 
 def matching_lines(content: str, title: str, text: str) -> list[str]:

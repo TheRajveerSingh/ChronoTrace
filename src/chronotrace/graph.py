@@ -14,6 +14,7 @@ from neo4j.exceptions import AuthError, DriverError, Neo4jError
 from chronotrace.config import Settings
 from chronotrace.errors import ChronoTraceError
 from chronotrace.load import connect
+from chronotrace.notes import METHOD
 
 # A ticket with more links than this is an umbrella for unrelated work: show it, but do not
 # follow it further.
@@ -264,12 +265,15 @@ def trace(driver: Driver, start_ids: list[str], max_steps: int = 4) -> list[dict
             MATCH (a:{_ANY} {{id: id}})
             WHERE $first OR COUNT {{ (a)-[:{FOLLOW}]-() }} <= $most
             MATCH (a)-[r:{FOLLOW}]-(b)
+            WHERE $first OR NOT (a:Meeting AND coalesce(r.method, '') = $note)
             RETURN a.id AS a, b.id AS id, b.happened_at AS date,
-                   coalesce(r.confidence, 1.0) AS confidence
+                   coalesce(r.confidence, 1.0) AS confidence,
+                   b:Meeting AND coalesce(r.method, '') = $note AS ends
             """,
             ids=edge,
             first=steps == 1,
             most=MAX_LINKS,
+            note=METHOD,
         )
         reached: dict[str, dict] = {}
         for record in records:
@@ -280,6 +284,7 @@ def trace(driver: Driver, start_ids: list[str], max_steps: int = 4) -> list[dict
                 "steps": steps,
                 "confidence": min(record["confidence"], came_from["confidence"]),
                 "rank": came_from["rank"],
+                "ends": record["ends"],
             }
             old = reached.get(new["id"])
             better = not old or (-new["confidence"], new["rank"]) < (
@@ -289,7 +294,8 @@ def trace(driver: Driver, start_ids: list[str], max_steps: int = 4) -> list[dict
             if new["id"] not in found and better:
                 reached[new["id"]] = new
         found |= reached
-        edge = list(reached)
+        # A meeting covers many topics. Do not go through its notes to unrelated ones.
+        edge = [item_id for item_id, item in reached.items() if not item["ends"]]
         if not edge:
             break
     return sorted(found.values(), key=lambda item: (item["date"], item["id"]))
@@ -307,6 +313,26 @@ def links_between(driver: Driver, ids: list[str]) -> list[dict]:
         ids=ids,
     )
     return [record.data() for record in records]
+
+
+def set_meeting_links(driver: Driver, meeting_id: str, links: list[dict]) -> None:
+    """Replace the links that come from a meeting's notes."""
+    driver.execute_query(
+        """
+        MATCH (m:Meeting {id: $id})
+        CALL (m) {
+            MATCH (m)-[old:MENTIONS {method: $method}]->() DELETE old
+        }
+        WITH DISTINCT m
+        UNWIND $links AS link
+        MATCH (t:JiraTicket|ADR {id: link.target})
+        CREATE (m)-[r:MENTIONS]->(t)
+        SET r = {method: link.method, confidence: link.confidence, evidence: link.evidence}
+        """,
+        id=meeting_id,
+        method=METHOD,
+        links=links,
+    )
 
 
 def open_tickets(driver: Driver, ticket_ids: list[str]) -> list[str]:

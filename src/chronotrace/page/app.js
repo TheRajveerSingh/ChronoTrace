@@ -311,6 +311,9 @@ function reason(link, out) {
   if (link.method === "shared_context") {
     return `Possible link: same person, at most two days apart, shared words: ${link.evidence}`;
   }
+  if (link.method === "meeting_note") {
+    return `Possible link: judged from what was said, “${link.evidence}”`;
+  }
   return out ? `This names ${link.evidence}` : `Names ${link.evidence}`;
 }
 
@@ -385,6 +388,8 @@ function fillPanel(event) {
     event.source === "commit" ? h("p", { class: "meta" }, h("code", {}, key.slice(0, 10))) : "",
     event.text ? h("p", { class: "full" }, 
       withLinks(event.source === "commit" ? unwrap(event.text) : event.text)) : "",
+    event.source === "meeting" && !event.text ? h("p", { class: "full meta" },
+      "No decisions have been noted for this meeting yet. Ask your assistant to read it.") : "",
     near.length ? h("h3", {}, "Linked to") : "",
     h("ul", {}, near.map(({ other, reasons }) => h("li", {},
       h("button", { onclick: () => goTo(other.id) }, shape(other.source),

@@ -39,7 +39,7 @@ def talk(environment, *calls):
     return asyncio.run(session())
 
 
-def test_tools_are_read_only_and_described(environment):
+def test_only_meeting_notes_can_change_anything(environment):
     tools, _ = talk(environment)
     assert {t.name for t in tools} == {
         "trace_timeline",
@@ -47,8 +47,12 @@ def test_tools_are_read_only_and_described(environment):
         "search_context",
         "get_jira_live",
         "get_blast_radius",
+        "read_meeting",
+        "save_meeting_notes",
     }
-    assert all(t.description and t.annotations.read_only_hint for t in tools)
+    assert all(t.description for t in tools)
+    writers = {t.name for t in tools if not t.annotations.read_only_hint}
+    assert writers == {"save_meeting_notes"}
 
 
 def test_search_over_the_real_protocol(environment):

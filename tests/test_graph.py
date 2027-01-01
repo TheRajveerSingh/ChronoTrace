@@ -8,8 +8,9 @@ import pytest
 
 from chronotrace.config import ROOT, Settings
 from chronotrace.errors import ChronoTraceError
-from chronotrace.graph import build_graph, find_subject, open_graph
+from chronotrace.graph import build_graph, find_subject, open_graph, set_meeting_links
 from chronotrace.load import load
+from chronotrace.notes import Point, save
 from chronotrace.sample import SAMPLE_DIR, build_sample_repo
 from chronotrace.web import answer
 from chronotrace.why import why
@@ -154,3 +155,49 @@ def test_everything_on_the_timeline_can_be_traced(graph):
         status, traced = answer(driver, db, "/api/story", {"name": event["id"]})
         assert status == 200
         assert [e["id"] for e in traced["events"] if e["start"]] == [event["id"]]
+
+
+def test_meeting_notes_reach_the_story(graph, tmp_path):
+    driver, db, _ = graph
+    shown = why(driver, db, "PROJ-147").events
+    assert "meeting:2024-03-01-security-review" not in {event.id for event in shown}
+    note = Point(
+        kind="decision",
+        text="Keep no state for logins.",
+        quote="We can't cancel a JWT once it's issued.",
+        about=["PROJ-147"],
+    )
+    for points in ([note], [note], []):  # saving twice adds nothing; saving none removes it
+        meeting_id, _, links = save(db, "Security review", points)
+        set_meeting_links(driver, meeting_id, links)
+        meeting = [e for e in why(driver, db, "PROJ-147").events if e.id == meeting_id]
+        assert [event.confidence for event in meeting] == [0.6] * len(points)
+
+
+def test_a_meeting_does_not_mix_unrelated_topics(graph):
+    driver, db, _ = graph
+    loyalty = Point(
+        kind="decision",
+        text="Keep the loyalty code.",
+        quote="We can't cancel a JWT once it's issued.",
+        about=["PROJ-110"],
+    )
+    tax = Point(
+        kind="decision",
+        text="Start with Germany.",
+        quote="We could keep a block list, but then we're storing state anyway.",
+        about=["PROJ-147"],
+    )
+    meeting_id, _, links = save(db, "Security review", [loyalty, tax])
+    set_meeting_links(driver, meeting_id, links)
+    story = {event.id: event for event in why(driver, db, "shop/loyalty.py").events}
+    assert "jira:PROJ-147" not in story
+    assert "Keep the loyalty code." in story[meeting_id].text
+    assert "Start with Germany." not in story[meeting_id].text
+    assert "Other topics" in story[meeting_id].text
+    # Asked about the meeting itself, both topics belong.
+    both = {event.id: event for event in why(driver, db, meeting_id).events}
+    assert {"jira:PROJ-147", "jira:PROJ-110"} <= set(both)
+    assert "Start with Germany." in both[meeting_id].text
+    meeting_id, _, links = save(db, "Security review", [])
+    set_meeting_links(driver, meeting_id, links)

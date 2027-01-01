@@ -5,6 +5,7 @@ explicit_id     1.0         the text names a ticket or ADR, such as PROJ-101
 jira_link       1.0         the tickets are linked in Jira (added when tickets are loaded)
 meeting_title   0.9         the text names a recent meeting by its title
 shared_context  0.5         a guess: same person, close in time, and similar words
+meeting_note    0.6         a reader of the meeting judged what a decision is about (notes.py)
 """
 
 import re

@@ -15,6 +15,7 @@ class Settings:
     neo4j_user: str
     neo4j_password: str = field(repr=False)
     duckdb_path: Path
+    slack_token: str = field(default="", repr=False)
 
 
 def load_settings() -> Settings:
@@ -26,4 +27,5 @@ def load_settings() -> Settings:
         neo4j_password=os.getenv("NEO4J_PASSWORD", ""),
         # An absolute DUCKDB_PATH replaces ROOT; a relative one is joined to it.
         duckdb_path=ROOT / os.getenv("DUCKDB_PATH", "data/chronotrace.duckdb"),
+        slack_token=os.getenv("SLACK_BOT_TOKEN", "").strip(),
     )

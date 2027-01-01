@@ -10,6 +10,7 @@ from chronotrace.errors import ChronoTraceError
 from chronotrace.git import run_git
 from chronotrace.jira import Jira
 from chronotrace.load import LoadReport, load
+from chronotrace.slack import SlackData
 
 REPOS = ROOT / "data" / "repos"
 
@@ -46,6 +47,8 @@ def load_project(
     since: datetime,
     jira_url: str | None = None,
     project: str | None = None,
+    slack: SlackData | None = None,
+    meetings: Path | None = None,
     progress: Callable[[str], None] = lambda message: None,
 ) -> LoadReport:
     if bool(jira_url) != bool(project):
@@ -83,4 +86,4 @@ def load_project(
             issues += jira.fetch_keys(mentioned)
 
     progress("Loading into DuckDB...")
-    return load(db_path, None, path, issues=issues, since=since, jira_url=jira_url)
+    return load(db_path, None, path, issues, since, jira_url, slack, meetings)

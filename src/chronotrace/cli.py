@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -19,6 +20,7 @@ from chronotrace.load import load as load_sources
 from chronotrace.load import matching_lines
 from chronotrace.project import load_project
 from chronotrace.sample import SAMPLE_DIR, SAMPLE_REPO, build_sample_repo
+from chronotrace.slack import Slack
 from chronotrace.web import serve
 from chronotrace.why import Event, most_relevant
 from chronotrace.why import why as tell_why
@@ -77,20 +79,47 @@ def load(
     ] = None,
     jira: Annotated[str | None, typer.Option(help="Address of a public Jira site.")] = None,
     project: Annotated[str | None, typer.Option(help="Jira project key, such as KAFKA.")] = None,
+    slack: Annotated[
+        bool, typer.Option("--slack", help="Add messages from the Slack workspace set in .env.")
+    ] = False,
+    meetings: Annotated[
+        Path | None,
+        typer.Option(help="Add a folder of meeting transcripts.", exists=True, file_okay=False),
+    ] = None,
 ) -> None:
     """Load a project into DuckDB and build the graph. Replaces what was loaded before."""
     settings = load_settings()
     if repo is None:
         if since or jira or project:
             raise typer.BadParameter("--since, --jira and --project need --repo.")
+    elif since is None:
+        raise typer.BadParameter("--repo needs --since, such as --since 2026-01-01.")
+    messages = None
+    if slack:
+        with _working("Connecting to Slack..."), Slack(settings.slack_token) as workspace:
+            messages = workspace.fetch(since, progress=console.print)
+        if messages.not_joined:
+            console.print(
+                f"[yellow]Note[/] Public channels the Slack app is not in: {messages.not_joined}. "
+                "They are not loaded.",
+                soft_wrap=True,
+            )
+    if repo is None:
         with _working("Loading sources..."):
-            report = load_sources(settings.duckdb_path, SAMPLE_DIR, SAMPLE_REPO)
+            report = load_sources(
+                settings.duckdb_path, SAMPLE_DIR, SAMPLE_REPO, slack=messages, meetings=meetings
+            )
     else:
-        if since is None:
-            raise typer.BadParameter("--repo needs --since, such as --since 2026-01-01.")
         with _working("Starting..."):
             report = load_project(
-                settings.duckdb_path, repo, since, jira, project, progress=console.print
+                settings.duckdb_path,
+                repo,
+                since,
+                jira,
+                project,
+                messages,
+                meetings,
+                console.print,
             )
     for source, count in report.counts.items():
         console.print(f"[green]OK  [/] {source:<8} {count:>6}")
@@ -100,6 +129,12 @@ def load(
         console.print(
             f"\n{report.noise} Slack messages marked as noise (kept, but hidden from search)."
             f"\n{report.duplicates} duplicate Slack messages skipped."
+        )
+    if report.changed_meetings:
+        console.print(
+            f"[yellow]Note[/] Meetings edited since they were read: {report.changed_meetings}. "
+            "Have them read again.",
+            soft_wrap=True,
         )
     if report.missing:
         names = sorted({target.split(":", 1)[1] for _, target in report.missing})

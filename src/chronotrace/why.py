@@ -23,8 +23,19 @@ SELECT s.id, s.source, s.title, s.author, s.happened_at,
            )
            WHEN 'jira' THEN j.description
            WHEN 'meeting' THEN (
-               SELECT string_agg(upper(kind[1]) || kind[2:] || ': ' || text, chr(10) ORDER BY line)
-               FROM meeting_points WHERE meeting_id = s.id
+               SELECT string_agg(
+                   upper(kind[1]) || kind[2:] || ': ' || text
+                   || coalesce(' (' || speaker || ': "' || quote || '")', ''),
+                   chr(10) ORDER BY line
+               ) FILTER (here)
+               || CASE count(*) FILTER (NOT here)
+                   WHEN 0 THEN '' ELSE chr(10) || '(Other topics were decided too.)'
+               END
+               FROM (
+                   -- One meeting covers many topics: keep to the points about this story.
+                   SELECT *, coalesce(len(about), 0) = 0 OR list_has_any(about, $story) AS here
+                   FROM meeting_points WHERE meeting_id = s.id
+               )
            )
        END AS text,
        coalesce(
@@ -86,7 +97,9 @@ def why(driver: Driver, db_path: Path, name: str) -> Story:
     open_ids = open_tickets(driver, tickets)
     with connect(db_path, read_only=True) as con:
         since = con.execute("SELECT loaded_since FROM project").fetchone()[0]
-        rows = con.execute(DETAILS, {"ids": list({*found, *open_ids})}).fetchall()
+        rows = con.execute(
+            DETAILS, {"ids": list({*found, *open_ids}), "story": list(found)}
+        ).fetchall()
     details = {row[0]: row for row in rows}
 
     if missing := [item_id for item_id in found if item_id not in details]:

@@ -7,8 +7,8 @@ A message is noise only when every word in it is filler, so short decisions such
 import re
 
 FILLER = set(
-    "all back bye brb cheers cool everyone good great hello hey hi lol morning nice night "
-    "ok okay team thank thanks thx ty welcome yay you".split()
+    "all back bye brb cheers coffee cool everyone good great hello hey hi lol lunch morning "
+    "nice night ok okay team thank thanks thx ty welcome yay you".split()
 )
 EMOJI = re.compile(r":[a-z0-9_+'-]+:")
 
